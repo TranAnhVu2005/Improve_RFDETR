@@ -4,7 +4,7 @@ Tài liệu này là điểm bắt đầu cho mọi lần chạy hoặc chỉnh 
 
 ## Mục đích và giới hạn
 
-`common_evaluate.py` chạy inference bằng adapter tương ứng với framework, đổi prediction sang COCO, rồi dùng `pycocotools.COCOeval` để tính metric. Script không train model và không lấy metric từ log train. Checkpoint được chọn phải tồn tại thật; thiếu checkpoint sẽ dừng, không fallback sang pretrained hoặc random weights.
+`common_evaluate.py` chạy inference bằng adapter tương ứng với framework, đổi prediction sang COCO, rồi dùng `pycocotools.COCOeval` để tính metric. Logic khôi phục head IQCM nằm riêng trong `rfdetr_custom_inference.py`; `common_evaluate.py` chỉ gọi adapter này khi profile bật IQCM. QAR hiện hữu được giữ nguyên trong evaluator. Script không train model và không lấy metric từ log train. Checkpoint được chọn phải tồn tại thật; thiếu checkpoint sẽ dừng, không fallback sang pretrained hoặc random weights.
 
 Protocol đang khóa trong `models_config.json`: 32 lớp đã cấu hình, ảnh 640, batch 1, ngưỡng prediction 0.0, operating point confidence 0.55 / IoU 0.50, tối đa 100 detections và kỳ vọng 1.481 ảnh test. Script kiểm tra annotation/dataset lúc chạy; nếu snapshot hiện tại không khớp thì phải dừng và sửa cấu hình theo dataset đã được xác nhận, không sửa số để lách kiểm tra. Không tuyên bố kết quả trước khi có artifact sinh ra từ lần chạy thật.
 
@@ -21,6 +21,12 @@ RF-DETR nạp checkpoint trước khi adapter đăng ký tham số QAR riêng, n
 ## Profile đánh giá DQCD-only
 
 Ảnh Modal mới cho thấy checkpoint `/vol/checkpoints/rfdetr_improve_v1_dqcd_only/best.pth` trên Volume `rfdetr-storage`. Cấu hình riêng `models_config_dqcd_only.json` trỏ tới checkpoint đó, tắt `use_qar` và `use_rfdetr_123`. DQCD trong code train chỉ thêm loss tương phản khi huấn luyện; không có nhánh hiệu chỉnh inference riêng cần gắn vào evaluator.
+
+## Profile đánh giá IQCM-only
+
+Checkpoint IQCM-only được người dùng cung cấp nằm tại `/vol/checkpoints/rfdetr_improve_v1_iqcm_only/best.pth`. Cấu hình riêng `models_config_iqcm_only.json` trỏ tới checkpoint này và bật `use_iqcm`. Adapter khôi phục `improvement_heads.quality_head` từ checkpoint, lấy decoder states và áp dụng hiệu chỉnh score như code train. Nếu thiếu tensor hoặc kích thước head không khớp, evaluator dừng thay vì đánh giá như RF-DETR thuần.
+
+Loader RF-DETR có thể cảnh báo hai khóa quality-head chưa được tiêu thụ; adapter nạp chúng riêng. Chỉ tiếp tục khi log in `[+] Restored IQCM quality head ...`.
 
 Dataset được cấu hình ở `/vol/datasets/completed-project-5/coco`, cùng vị trí volume với entrypoint train. Kết quả cloud được ghi dưới `/vol/runs/Common_COCO_Evaluation_Results/<run-id>` và tải về `Common_Evaluate/Results/` ở máy chạy lệnh.
 Evaluator pin `rfdetr==1.11.2`, trùng phiên bản được pin trong Modal image của trainer improved. RF-DETR 1.11.2 cần Transformers 5.1 trở lên; evaluator ghim `torch==2.6.0` / `torchvision==0.21.0` để Transformers không tắt PyTorch vì phiên bản quá cũ. Cặp phiên bản Torch/Torchvision khớp bảng tương thích chính thức của PyTorch.
@@ -43,6 +49,12 @@ Lệnh chỉ đánh giá `RFDETR_Medium` với checkpoint QAR-only; không chạ
 
 ```powershell
 modal run .\Common_Evaluate\common_evaluate.py::evaluate_single --model-name RFDETR_Medium --config-path .\Common_Evaluate\models_config_dqcd_only.json
+```
+
+Đánh giá checkpoint IQCM-only bằng profile riêng:
+
+```powershell
+modal run .\Common_Evaluate\common_evaluate.py::evaluate_single --model-name RFDETR_Medium --config-path .\Common_Evaluate\models_config_iqcm_only.json
 ```
 
 Nếu dùng Roboflow để tải dataset khi đường dẫn cloud chưa có dữ liệu, cung cấp `ROBOFLOW_API_KEY` qua môi trường hoặc file `Common_Evaluate/.env` (tạo từ `.env.example`). Không ghi API key vào JSON hay commit `.env`.
@@ -71,6 +83,7 @@ Trước khi báo cáo, xác nhận process hoàn tất, `result_RFDETR_Medium.j
 - `models_config.json`: cấu hình benchmark dùng chung.
 - `models_config_qar_only.json`: profile riêng cho checkpoint QAR-only; chỉ chọn bằng `--config-path` khi cần đánh giá checkpoint này.
 - `models_config_dqcd_only.json`: profile riêng cho checkpoint DQCD-only; chỉ chọn bằng `--config-path` khi cần đánh giá checkpoint này.
+- `models_config_iqcm_only.json`: profile riêng cho checkpoint IQCM-only; chỉ chọn bằng `--config-path` khi cần đánh giá checkpoint này.
 - `training_config.json`: snapshot cấu hình train được lưu riêng; evaluator không đọc file này.
 - `.env.example`: tên biến bí mật cần thiết. File `.env` thật không được commit.
 

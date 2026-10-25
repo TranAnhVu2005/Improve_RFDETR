@@ -165,6 +165,24 @@ def build_requested_inference_config(
         "ignored_checkpoint_classes": list(
             model_cfg.get("ignored_checkpoint_classes", [])
         ),
+        **(
+            {
+                "rfdetr_inference_features": {
+                    "use_rfdetr_123": bool(model_cfg.get("use_rfdetr_123", False)),
+                    "use_qar": bool(model_cfg.get("use_qar", False)),
+                    "use_iqcm": bool(model_cfg.get("use_iqcm", False)),
+                    "iqcm_adapter_sha256": (
+                        sha256_source_file(
+                            os.path.join(CURRENT_DIR, "rfdetr_custom_inference.py")
+                        )
+                        if model_cfg.get("use_iqcm", False)
+                        else None
+                    ),
+                }
+            }
+            if model_cfg.get("family") == "rfdetr"
+            else {}
+        ),
     }
 
 
@@ -470,6 +488,11 @@ image = (
         "tqdm>=4.66.0",
         "timm>=1.0.0"
     )
+)
+
+image = image.add_local_file(
+    os.path.join(CURRENT_DIR, 'rfdetr_custom_inference.py'),
+    remote_path='/root/rfdetr_custom_inference.py',
 )
 
 # Chỉ đóng gói checkpoint cục bộ khi thư mục tồn tại. Nhờ vậy cùng source có thể
@@ -1281,6 +1304,10 @@ class RFDETRAdapter:
         )
         if model_cfg.get("use_qar", False):
             self._attach_qar(weights_path, model_cfg)
+        if model_cfg.get("use_iqcm", False):
+            from rfdetr_custom_inference import attach_iqcm
+
+            attach_iqcm(self.model, weights_path)
         model_context = getattr(self.model, "model", None)
         embedded_classes = getattr(model_context, "class_names", None)
         if embedded_classes is not None and list(embedded_classes) != list(self.checkpoint_classes):
@@ -2224,6 +2251,7 @@ def execute_common_coco_evaluation(
                 "family": m_cfg["family"],
                 "model_type": m_cfg.get("model_type"),
                 "model_class": m_cfg.get("model_class"),
+                "checkpoint_path": actual_weights,
                 "checkpoint_sha256": sha256_file(actual_weights),
                 "inference_imgsz": effective_img_size,
                 "inference_batch_size": batch_size,
