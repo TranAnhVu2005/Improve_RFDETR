@@ -29,35 +29,48 @@ def _build_dataset_image() -> modal.Image:
     return modal.Image.debian_slim(python_version="3.11").pip_install("roboflow")
 
 
-def _build_image(rfdetr_requirement: str) -> modal.Image:
-    return (
+def _build_image(
+    rfdetr_requirement: str,
+    extra_requirements: tuple[str, ...] = (),
+) -> modal.Image:
+    image = (
         modal.Image.debian_slim(python_version="3.11")
-        .pip_install(rfdetr_requirement, "PyYAML", "pandas", "tensorboard")
-        .workdir(REMOTE_ROOT)
-        .add_local_dir(
-            str(Path(__file__).resolve().parents[1]),
-            remote_path=REMOTE_ROOT,
-            ignore=[
-                ".git",
-                ".venv",
-                ".env",
-                ".env.*",
-                "**/.env",
-                "**/.env.*",
-                "datasets/**",
-                "checkpoints/**",
-                "logs/**",
-                "outputs/**",
-                "**/__pycache__",
-                "**/*.pth",
-                "**/events.out.tfevents.*",
-            ],
+        .pip_install(
+            rfdetr_requirement,
+            "PyYAML",
+            "pandas",
+            "tensorboard",
+            *extra_requirements,
         )
+        .workdir(REMOTE_ROOT)
+    )
+    return image.add_local_dir(
+        str(Path(__file__).resolve().parents[1]),
+        remote_path=REMOTE_ROOT,
+        ignore=[
+            ".git",
+            ".venv",
+            ".env",
+            ".env.*",
+            "**/.env",
+            "**/.env.*",
+            "datasets/**",
+            "checkpoints/**",
+            "logs/**",
+            "outputs/**",
+            "**/__pycache__",
+            "**/*.pth",
+            "**/events.out.tfevents.*",
+        ],
     )
 
 
 image = _build_image("rfdetr[train,loggers]")
 improved_image = _build_image("rfdetr[train,loggers]==1.11.2")
+improve_v2_image = _build_image(
+    "rfdetr[train,loggers]==1.11.2",
+    extra_requirements=("opencv-python-headless",),
+)
 dataset_image = _build_dataset_image()
 
 
@@ -173,14 +186,33 @@ def train_improved(
     )
 
 
+@app.function(
+    image=improve_v2_image,
+    gpu="A100",
+    timeout=24 * 60 * 60,
+    volumes={VOLUME_ROOT: volume},
+)
+def train_improved_v2(
+    dataset_dir: str = "/vol/datasets/completed-project-5/coco",
+    config_path: str = "/workspace/config/rfdetr_improve_v2.yaml",
+) -> str:
+    from train_model.train_improve_v2 import train_rfdetr
+
+    return train_rfdetr(
+        dataset_dir=dataset_dir,
+        config_path=config_path,
+        commit_fn=volume.commit,
+    )
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "baseline",
     dataset_dir: str = DEFAULT_DATASET_DIR,
     config_path: str | None = None,
 ) -> None:
-    if mode not in ("baseline", "improve"):
-        raise ValueError("mode must be 'baseline' or 'improve'.")
+    if mode not in ("baseline", "improve", "improve_v2"):
+        raise ValueError("mode must be 'baseline', 'improve', or 'improve_v2'.")
 
     dataset_dir = ensure_roboflow_dataset.remote(dataset_dir)
     if mode == "baseline":
@@ -198,6 +230,17 @@ def main(
         )
         print(
             "Improved training submitted as a background Modal FunctionCall. "
+            f"FunctionCall ID: {function_call.object_id}. "
+            "Monitor it in the Modal Dashboard."
+        )
+        return
+    elif mode == "improve_v2":
+        function_call = train_improved_v2.spawn(
+            dataset_dir=dataset_dir,
+            config_path=config_path or "/workspace/config/rfdetr_improve_v2.yaml",
+        )
+        print(
+            "RF-DETR v2 training submitted as a background Modal FunctionCall. "
             f"FunctionCall ID: {function_call.object_id}. "
             "Monitor it in the Modal Dashboard."
         )

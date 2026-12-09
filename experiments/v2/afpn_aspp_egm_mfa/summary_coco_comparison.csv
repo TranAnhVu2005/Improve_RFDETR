@@ -1,0 +1,2 @@
+﻿Mô hình,Precision,Recall,F1,mAP@50,mAP@50-95,mAP@75,AR@100,Patience,GFLOPs,Parameters,Latency,FPS,Trạng thái
+RF-DETR Medium,0.9754,0.9732,0.9743,0.9860,0.8717,0.9535,0.9072,10,99.68,63.57,31.18,32.07,Hoàn tất đánh giá

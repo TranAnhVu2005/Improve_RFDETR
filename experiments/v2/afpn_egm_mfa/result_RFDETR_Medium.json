@@ -1,0 +1,824 @@
+{
+  "model_key": "RFDETR_Medium",
+  "model_name": "RF-DETR Medium",
+  "Precision": 0.9784,
+  "Recall": 0.9716,
+  "F1": 0.975,
+  "mAP50": 0.9873,
+  "mAP50_95": 0.8688,
+  "mAP75": 0.9525,
+  "AP_small": -1.0,
+  "AP_medium": 0.7472,
+  "AP_large": 0.8788,
+  "AR1": 0.5962,
+  "AR10": 0.8985,
+  "AR100": 0.9086,
+  "Patience": 10,
+  "GFLOPs": 91.89,
+  "Parameters": 58.55,
+  "Latency": 53.11,
+  "FPS": 18.83,
+  "status": "Hoàn tất đánh giá",
+  "protocol": {
+    "name": "common-coco-v7-640-b1",
+    "evaluator": "pycocotools.cocoeval.COCOeval",
+    "evaluator_source_sha256": "34498b58cb50f6ed73233fc9ef4570e223d15ae909c584e945d79038ef0c8b5d",
+    "iou_type": "bbox",
+    "annotation_sha256": "d7f69d3b3933acd390fae8b65cb577e9e07d7b9b96031ab39ab74cdbc9901376",
+    "image_ids_sha256": "8fdcdab95ef5acfb670ab03dc6f0d1fffcc862f6a0ee7715deb172e7266557d5",
+    "num_test_images": 1481,
+    "categories": [
+      {
+        "id": 1,
+        "name": "beef"
+      },
+      {
+        "id": 2,
+        "name": "bellpepper"
+      },
+      {
+        "id": 3,
+        "name": "bittergourd"
+      },
+      {
+        "id": 4,
+        "name": "bottlegourd"
+      },
+      {
+        "id": 5,
+        "name": "broccoli"
+      },
+      {
+        "id": 6,
+        "name": "cabbage"
+      },
+      {
+        "id": 7,
+        "name": "carrot"
+      },
+      {
+        "id": 8,
+        "name": "cauliflower"
+      },
+      {
+        "id": 9,
+        "name": "chayote"
+      },
+      {
+        "id": 10,
+        "name": "chicken"
+      },
+      {
+        "id": 11,
+        "name": "chickenegg"
+      },
+      {
+        "id": 12,
+        "name": "chickenleg"
+      },
+      {
+        "id": 13,
+        "name": "chickenwin"
+      },
+      {
+        "id": 14,
+        "name": "corn"
+      },
+      {
+        "id": 15,
+        "name": "cucumber"
+      },
+      {
+        "id": 16,
+        "name": "duckegg"
+      },
+      {
+        "id": 17,
+        "name": "eggplant"
+      },
+      {
+        "id": 18,
+        "name": "garlic"
+      },
+      {
+        "id": 19,
+        "name": "ginger"
+      },
+      {
+        "id": 20,
+        "name": "jicama"
+      },
+      {
+        "id": 21,
+        "name": "okra"
+      },
+      {
+        "id": 22,
+        "name": "onion"
+      },
+      {
+        "id": 23,
+        "name": "pork"
+      },
+      {
+        "id": 24,
+        "name": "potato"
+      },
+      {
+        "id": 25,
+        "name": "pumpkin"
+      },
+      {
+        "id": 26,
+        "name": "radish"
+      },
+      {
+        "id": 27,
+        "name": "scallion"
+      },
+      {
+        "id": 28,
+        "name": "shrimp"
+      },
+      {
+        "id": 29,
+        "name": "spongegourd"
+      },
+      {
+        "id": 30,
+        "name": "sweetpotato"
+      },
+      {
+        "id": 31,
+        "name": "tofu"
+      },
+      {
+        "id": 32,
+        "name": "tomato"
+      }
+    ],
+    "settings": {
+      "inference_imgsz": 640,
+      "inference_batch_size": 1,
+      "prediction_conf_threshold": 0.0,
+      "operating_conf_threshold": 0.55,
+      "operating_iou_threshold": 0.5,
+      "operating_metric_source": "pycocotools.COCOeval.evalImgs",
+      "operating_averaging": "micro_over_all_categories",
+      "max_detections": 100,
+      "latency_batch_size": 1,
+      "latency_warmup_runs": 10,
+      "runtime_device": "NVIDIA A100-SXM4-40GB",
+      "coco_iou_thresholds": [
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95
+      ],
+      "coco_area_ranges": [
+        "all",
+        "small",
+        "medium",
+        "large"
+      ]
+    },
+    "software": {
+      "python": "3.11.18",
+      "pycocotools": "2.0.8",
+      "torch": "2.6.0",
+      "torchvision": "0.21.0",
+      "ultralytics": "8.4.161",
+      "rfdetr": "1.11.2"
+    },
+    "protocol_id": "7a87518f83b6af2f4363f8a704060f2a2bb2006c35906604b7f0600700159bbe"
+  },
+  "model_provenance": {
+    "family": "rfdetr",
+    "model_type": "rfdetr_medium",
+    "model_class": "RFDETRMedium",
+    "checkpoint_path": "/vol/checkpoints/rfdetr_improve_v2_afpn_egm_mfa/best.pth",
+    "checkpoint_sha256": "b04128388c6e9394c11b1577919049ae52551fbf42113075b39f0aac24ea9882",
+    "inference_imgsz": 640,
+    "inference_batch_size": 1,
+    "device": "cuda:0",
+    "inference_config": {
+      "requested": {
+        "family": "rfdetr",
+        "model_type": "rfdetr_medium",
+        "model_class": "RFDETRMedium",
+        "imgsz": 640,
+        "batch_size": 1,
+        "prediction_conf_threshold": 0.0,
+        "max_detections": 100,
+        "label_offset": 0,
+        "nms_iou_threshold": null,
+        "constructor_kwargs": {},
+        "checkpoint_classes": [
+          "beef",
+          "bellpepper",
+          "bittergourd",
+          "bottlegourd",
+          "broccoli",
+          "cabbage",
+          "carrot",
+          "cauliflower",
+          "chayote",
+          "chicken",
+          "chickenegg",
+          "chickenleg",
+          "chickenwin",
+          "corn",
+          "cucumber",
+          "duckegg",
+          "eggplant",
+          "garlic",
+          "ginger",
+          "jicama",
+          "okra",
+          "onion",
+          "pork",
+          "potato",
+          "pumpkin",
+          "radish",
+          "scallion",
+          "shrimp",
+          "spongegourd",
+          "sweetpotato",
+          "tofu",
+          "tomato"
+        ],
+        "class_name_map": {},
+        "ignored_checkpoint_classes": [
+          "19-8-BoSungAnhChoCacLopBiTh-v3zo"
+        ],
+        "rfdetr_inference_features": {
+          "use_rfdetr_123": false,
+          "use_qar": false,
+          "use_iqcm": false,
+          "v2_improvements": {
+            "dqcd": false,
+            "afpn": true,
+            "aspp": false,
+            "egm": true,
+            "mfa": true,
+            "mfa_scales": [
+              1,
+              2,
+              3
+            ],
+            "mfa_dropout": 0.15,
+            "mfa_freq_alpha": 0.75,
+            "mfa_residual_init": 0.001
+          },
+          "iqcm_adapter_sha256": null,
+          "v2_inference_adapter_sha256": "a6529821048b5adfd7caa937a4bac86c1faa2ab805dff92584624507c5d17325",
+          "v2_training_modules_sha256": "8428c3e71ed41144c6ad4390401c811c7230dfce8307cd139463beb25b5abbc7"
+        }
+      },
+      "effective": {
+        "imgsz": 640,
+        "prediction_conf_threshold": 0.0,
+        "max_detections": 100,
+        "backend_max_detections": 300,
+        "nms_iou_threshold": null,
+        "constructor_kwargs": {},
+        "background_class_id": 32,
+        "ignored_output_labels": []
+      },
+      "checkpoint_classes": [
+        {
+          "index": 0,
+          "name": "beef"
+        },
+        {
+          "index": 1,
+          "name": "bellpepper"
+        },
+        {
+          "index": 2,
+          "name": "bittergourd"
+        },
+        {
+          "index": 3,
+          "name": "bottlegourd"
+        },
+        {
+          "index": 4,
+          "name": "broccoli"
+        },
+        {
+          "index": 5,
+          "name": "cabbage"
+        },
+        {
+          "index": 6,
+          "name": "carrot"
+        },
+        {
+          "index": 7,
+          "name": "cauliflower"
+        },
+        {
+          "index": 8,
+          "name": "chayote"
+        },
+        {
+          "index": 9,
+          "name": "chicken"
+        },
+        {
+          "index": 10,
+          "name": "chickenegg"
+        },
+        {
+          "index": 11,
+          "name": "chickenleg"
+        },
+        {
+          "index": 12,
+          "name": "chickenwin"
+        },
+        {
+          "index": 13,
+          "name": "corn"
+        },
+        {
+          "index": 14,
+          "name": "cucumber"
+        },
+        {
+          "index": 15,
+          "name": "duckegg"
+        },
+        {
+          "index": 16,
+          "name": "eggplant"
+        },
+        {
+          "index": 17,
+          "name": "garlic"
+        },
+        {
+          "index": 18,
+          "name": "ginger"
+        },
+        {
+          "index": 19,
+          "name": "jicama"
+        },
+        {
+          "index": 20,
+          "name": "okra"
+        },
+        {
+          "index": 21,
+          "name": "onion"
+        },
+        {
+          "index": 22,
+          "name": "pork"
+        },
+        {
+          "index": 23,
+          "name": "potato"
+        },
+        {
+          "index": 24,
+          "name": "pumpkin"
+        },
+        {
+          "index": 25,
+          "name": "radish"
+        },
+        {
+          "index": 26,
+          "name": "scallion"
+        },
+        {
+          "index": 27,
+          "name": "shrimp"
+        },
+        {
+          "index": 28,
+          "name": "spongegourd"
+        },
+        {
+          "index": 29,
+          "name": "sweetpotato"
+        },
+        {
+          "index": 30,
+          "name": "tofu"
+        },
+        {
+          "index": 31,
+          "name": "tomato"
+        }
+      ],
+      "class_idx_to_category_id": {
+        "0": 1,
+        "1": 2,
+        "2": 3,
+        "3": 4,
+        "4": 5,
+        "5": 6,
+        "6": 7,
+        "7": 8,
+        "8": 9,
+        "9": 10,
+        "10": 11,
+        "11": 12,
+        "12": 13,
+        "13": 14,
+        "14": 15,
+        "15": 16,
+        "16": 17,
+        "17": 18,
+        "18": 19,
+        "19": 20,
+        "20": 21,
+        "21": 22,
+        "22": 23,
+        "23": 24,
+        "24": 25,
+        "25": 26,
+        "26": 27,
+        "27": 28,
+        "28": 29,
+        "29": 30,
+        "30": 31,
+        "31": 32
+      },
+      "ignored_class_indices": []
+    },
+    "inference_config_sha256": "b26bd545ac52fd7721a1f0710d1ebb15f699af8b7b5c3203cf526ba43809d617"
+  },
+  "operating_point": {
+    "TP": 3800,
+    "FP": 84,
+    "FN": 111,
+    "score_threshold": 0.55,
+    "iou_threshold": 0.5,
+    "source": "pycocotools.COCOeval.evalImgs"
+  },
+  "per_class": {
+    "beef": {
+      "Precision": 0.9819,
+      "Recall": 0.9819,
+      "F1": 0.9819,
+      "TP": 325,
+      "FP": 6,
+      "FN": 6,
+      "mAP50": 0.9869,
+      "mAP50-95": 0.8928,
+      "AR100": 0.936
+    },
+    "bellpepper": {
+      "Precision": 0.9535,
+      "Recall": 0.988,
+      "F1": 0.9704,
+      "TP": 82,
+      "FP": 4,
+      "FN": 1,
+      "mAP50": 0.9981,
+      "mAP50-95": 0.9349,
+      "AR100": 0.9542
+    },
+    "bittergourd": {
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1": 1.0,
+      "TP": 50,
+      "FP": 0,
+      "FN": 0,
+      "mAP50": 1.0,
+      "mAP50-95": 0.9565,
+      "AR100": 0.966
+    },
+    "bottlegourd": {
+      "Precision": 0.9618,
+      "Recall": 0.9,
+      "F1": 0.9299,
+      "TP": 126,
+      "FP": 5,
+      "FN": 14,
+      "mAP50": 0.9564,
+      "mAP50-95": 0.8438,
+      "AR100": 0.905
+    },
+    "broccoli": {
+      "Precision": 0.9706,
+      "Recall": 0.9706,
+      "F1": 0.9706,
+      "TP": 66,
+      "FP": 2,
+      "FN": 2,
+      "mAP50": 0.9889,
+      "mAP50-95": 0.9264,
+      "AR100": 0.9662
+    },
+    "cabbage": {
+      "Precision": 1.0,
+      "Recall": 0.8987,
+      "F1": 0.9467,
+      "TP": 71,
+      "FP": 0,
+      "FN": 8,
+      "mAP50": 0.9753,
+      "mAP50-95": 0.8894,
+      "AR100": 0.9215
+    },
+    "carrot": {
+      "Precision": 0.9605,
+      "Recall": 0.9865,
+      "F1": 0.9733,
+      "TP": 73,
+      "FP": 3,
+      "FN": 1,
+      "mAP50": 0.9802,
+      "mAP50-95": 0.8558,
+      "AR100": 0.8959
+    },
+    "cauliflower": {
+      "Precision": 0.9561,
+      "Recall": 1.0,
+      "F1": 0.9776,
+      "TP": 109,
+      "FP": 5,
+      "FN": 0,
+      "mAP50": 0.9907,
+      "mAP50-95": 0.916,
+      "AR100": 0.9486
+    },
+    "chayote": {
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1": 1.0,
+      "TP": 57,
+      "FP": 0,
+      "FN": 0,
+      "mAP50": 1.0,
+      "mAP50-95": 0.9725,
+      "AR100": 0.9825
+    },
+    "chicken": {
+      "Precision": 1.0,
+      "Recall": 0.98,
+      "F1": 0.9899,
+      "TP": 49,
+      "FP": 0,
+      "FN": 1,
+      "mAP50": 0.9996,
+      "mAP50-95": 0.7035,
+      "AR100": 0.832
+    },
+    "chickenegg": {
+      "Precision": 0.9735,
+      "Recall": 0.9865,
+      "F1": 0.98,
+      "TP": 220,
+      "FP": 6,
+      "FN": 3,
+      "mAP50": 0.9897,
+      "mAP50-95": 0.8905,
+      "AR100": 0.9103
+    },
+    "chickenleg": {
+      "Precision": 0.9905,
+      "Recall": 0.9774,
+      "F1": 0.9839,
+      "TP": 519,
+      "FP": 5,
+      "FN": 12,
+      "mAP50": 0.9927,
+      "mAP50-95": 0.792,
+      "AR100": 0.8405
+    },
+    "chickenwin": {
+      "Precision": 0.9934,
+      "Recall": 0.9934,
+      "F1": 0.9934,
+      "TP": 150,
+      "FP": 1,
+      "FN": 1,
+      "mAP50": 0.9999,
+      "mAP50-95": 0.8341,
+      "AR100": 0.8649
+    },
+    "corn": {
+      "Precision": 0.9692,
+      "Recall": 0.9403,
+      "F1": 0.9545,
+      "TP": 126,
+      "FP": 4,
+      "FN": 8,
+      "mAP50": 0.9512,
+      "mAP50-95": 0.8117,
+      "AR100": 0.8791
+    },
+    "cucumber": {
+      "Precision": 0.9141,
+      "Recall": 0.9188,
+      "F1": 0.9165,
+      "TP": 181,
+      "FP": 17,
+      "FN": 16,
+      "mAP50": 0.9559,
+      "mAP50-95": 0.859,
+      "AR100": 0.9178
+    },
+    "duckegg": {
+      "Precision": 0.9796,
+      "Recall": 0.9697,
+      "F1": 0.9746,
+      "TP": 96,
+      "FP": 2,
+      "FN": 3,
+      "mAP50": 0.9606,
+      "mAP50-95": 0.8786,
+      "AR100": 0.9131
+    },
+    "eggplant": {
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1": 1.0,
+      "TP": 45,
+      "FP": 0,
+      "FN": 0,
+      "mAP50": 1.0,
+      "mAP50-95": 0.8959,
+      "AR100": 0.92
+    },
+    "garlic": {
+      "Precision": 0.9888,
+      "Recall": 0.9888,
+      "F1": 0.9888,
+      "TP": 177,
+      "FP": 2,
+      "FN": 2,
+      "mAP50": 0.9998,
+      "mAP50-95": 0.844,
+      "AR100": 0.8788
+    },
+    "ginger": {
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1": 1.0,
+      "TP": 64,
+      "FP": 0,
+      "FN": 0,
+      "mAP50": 1.0,
+      "mAP50-95": 0.9159,
+      "AR100": 0.9344
+    },
+    "jicama": {
+      "Precision": 0.9902,
+      "Recall": 0.9266,
+      "F1": 0.9573,
+      "TP": 101,
+      "FP": 1,
+      "FN": 8,
+      "mAP50": 0.9711,
+      "mAP50-95": 0.857,
+      "AR100": 0.9
+    },
+    "okra": {
+      "Precision": 0.9684,
+      "Recall": 1.0,
+      "F1": 0.984,
+      "TP": 92,
+      "FP": 3,
+      "FN": 0,
+      "mAP50": 0.9934,
+      "mAP50-95": 0.7277,
+      "AR100": 0.7924
+    },
+    "onion": {
+      "Precision": 0.9528,
+      "Recall": 0.9603,
+      "F1": 0.9565,
+      "TP": 121,
+      "FP": 6,
+      "FN": 5,
+      "mAP50": 0.9715,
+      "mAP50-95": 0.8066,
+      "AR100": 0.8508
+    },
+    "pork": {
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1": 1.0,
+      "TP": 79,
+      "FP": 0,
+      "FN": 0,
+      "mAP50": 1.0,
+      "mAP50-95": 0.8702,
+      "AR100": 0.9013
+    },
+    "potato": {
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1": 1.0,
+      "TP": 56,
+      "FP": 0,
+      "FN": 0,
+      "mAP50": 1.0,
+      "mAP50-95": 0.9323,
+      "AR100": 0.9518
+    },
+    "pumpkin": {
+      "Precision": 0.9902,
+      "Recall": 0.9712,
+      "F1": 0.9806,
+      "TP": 101,
+      "FP": 1,
+      "FN": 3,
+      "mAP50": 0.9969,
+      "mAP50-95": 0.9354,
+      "AR100": 0.951
+    },
+    "radish": {
+      "Precision": 0.9873,
+      "Recall": 0.9811,
+      "F1": 0.9842,
+      "TP": 156,
+      "FP": 2,
+      "FN": 3,
+      "mAP50": 0.9982,
+      "mAP50-95": 0.8564,
+      "AR100": 0.8962
+    },
+    "scallion": {
+      "Precision": 1.0,
+      "Recall": 0.9091,
+      "F1": 0.9524,
+      "TP": 50,
+      "FP": 0,
+      "FN": 5,
+      "mAP50": 0.9901,
+      "mAP50-95": 0.8299,
+      "AR100": 0.8982
+    },
+    "shrimp": {
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1": 1.0,
+      "TP": 48,
+      "FP": 0,
+      "FN": 0,
+      "mAP50": 1.0,
+      "mAP50-95": 0.8993,
+      "AR100": 0.9229
+    },
+    "spongegourd": {
+      "Precision": 0.993,
+      "Recall": 0.986,
+      "F1": 0.9895,
+      "TP": 141,
+      "FP": 1,
+      "FN": 2,
+      "mAP50": 0.9915,
+      "mAP50-95": 0.9005,
+      "AR100": 0.9322
+    },
+    "sweetpotato": {
+      "Precision": 0.9394,
+      "Recall": 0.93,
+      "F1": 0.9347,
+      "TP": 93,
+      "FP": 6,
+      "FN": 7,
+      "mAP50": 0.9548,
+      "mAP50-95": 0.8177,
+      "AR100": 0.885
+    },
+    "tofu": {
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1": 1.0,
+      "TP": 44,
+      "FP": 0,
+      "FN": 0,
+      "mAP50": 1.0,
+      "mAP50-95": 0.888,
+      "AR100": 0.9227
+    },
+    "tomato": {
+      "Precision": 0.9851,
+      "Recall": 1.0,
+      "F1": 0.9925,
+      "TP": 132,
+      "FP": 2,
+      "FN": 0,
+      "mAP50": 0.9995,
+      "mAP50-95": 0.8683,
+      "AR100": 0.903
+    }
+  }
+}

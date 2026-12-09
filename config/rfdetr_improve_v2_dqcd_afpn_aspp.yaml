@@ -1,0 +1,68 @@
+model:
+  name: RF-DETR
+  variant: RFDETRMedium
+  pretrained: true
+
+training:
+  epochs: 80
+  patience: 10
+  imgsz: 640
+  batch_size: 16
+  grad_accum_steps: 1
+  max_physical_batch_size: 4
+  workers: 4
+  lr: 0.0001
+  weight_decay: 0.0001
+  device: 0
+  seed: 42
+  eval_interval: 1
+  checkpoint_interval: 5
+  lr_encoder: 0.00015
+  resume: false
+
+improvements:
+  # v2 modules: each must be explicitly true/false to support later ablations.
+  dqcd: true
+  afpn: true
+  aspp: true
+  egm: false
+  mfa: false
+
+  # Paper values for the implemented objectives/modules.
+  dqcd_weight: 0.08
+  dqcd_start_epoch: 8
+  dqcd_warmup_epochs: 5
+  hard_negative_k: 128
+  egm_weight: 0.10
+  mfa_scales: [1, 2, 3] # 5x5, 7x7, 9x9 branches
+  mfa_freq_alpha: 0.75
+  mfa_dropout: 0.15
+  mfa_residual_init: 0.001
+
+  # v1 techniques explicitly disabled in the v2 run.
+  qar: false
+  iqcm: false
+  hifrm: false
+  scu: false
+  lue: false
+  weighted_tversky: false
+  hard_negative_mining: false
+
+loss_weights:
+  loss_ce: 1.0
+  loss_bbox: 5.0
+  loss_giou: 2.0
+
+outputs:
+  checkpoint_dir: /vol/checkpoints/rfdetr_improve_v2_dqcd_afpn_aspp
+  log_dir: /vol/logs/rfdetr_improve_v2_dqcd_afpn_aspp
+  eval_dir: /vol/outputs/rfdetr_eval_improve_v2_dqcd_afpn_aspp
+
+rfo:
+  enabled: false
+
+implementation_notes:
+  aspp: "ADAPTATION: LD-DETR inserts ASPP before a segmentation head. This food run applies the same five branches (1x1, atrous 3x3 at 6/12/18, global pooling) to AFPN P3 before RF-DETR's projector; it does not create segmentation masks or a segmentation head."
+  afpn_egm: "AFPN enabled; EGM disabled for this experiment."
+  dqcd: "Spectral-DETR DQCD uses fixed tau=0.15 when DAFD is disabled; DAFD is not included."
+  mfa: "Disabled for this experiment."

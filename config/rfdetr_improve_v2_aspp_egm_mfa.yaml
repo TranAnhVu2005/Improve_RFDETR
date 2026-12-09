@@ -1,0 +1,68 @@
+model:
+  name: RF-DETR
+  variant: RFDETRMedium
+  pretrained: true
+
+training:
+  epochs: 80
+  patience: 10
+  imgsz: 640
+  batch_size: 16
+  grad_accum_steps: 1
+  max_physical_batch_size: 4
+  workers: 4
+  lr: 0.0001
+  weight_decay: 0.0001
+  device: 0
+  seed: 42
+  eval_interval: 1
+  checkpoint_interval: 5
+  lr_encoder: 0.00015
+  resume: false
+
+improvements:
+  # v2 modules: each must be explicitly true/false to support later ablations.
+  dqcd: false
+  afpn: false
+  aspp: true
+  egm: true
+  mfa: true
+
+  # Paper values for the implemented objectives/modules.
+  dqcd_weight: 0.08
+  dqcd_start_epoch: 8
+  dqcd_warmup_epochs: 5
+  hard_negative_k: 128
+  egm_weight: 0.10
+  mfa_scales: [1, 2, 3] # 5x5, 7x7, 9x9 branches
+  mfa_freq_alpha: 0.75
+  mfa_dropout: 0.15
+  mfa_residual_init: 0.001
+
+  # v1 techniques explicitly disabled in the v2 run.
+  qar: false
+  iqcm: false
+  hifrm: false
+  scu: false
+  lue: false
+  weighted_tversky: false
+  hard_negative_mining: false
+
+loss_weights:
+  loss_ce: 1.0
+  loss_bbox: 5.0
+  loss_giou: 2.0
+
+outputs:
+  checkpoint_dir: /vol/checkpoints/rfdetr_improve_v2_aspp_egm_mfa
+  log_dir: /vol/logs/rfdetr_improve_v2_aspp_egm_mfa
+  eval_dir: /vol/outputs/rfdetr_eval_improve_v2_aspp_egm_mfa
+
+rfo:
+  enabled: false
+
+implementation_notes:
+  aspp: "ADAPTATION: with AFPN disabled, apply the same five LD-DETR ASPP branches to raw DINOv2 semantic tap index 1 before RF-DETR projector; this is the standalone-tap variant, with no segmentation head or masks."
+  afpn_egm: "ADAPTATION: AFPN is disabled. EGM consumes raw DINOv2 taps 0, 1, and 2 directly; pseudo-edge targets use grayscale, Gaussian 3x3, Canny(50,150), GT-box masking, and BCE weight 0.10."
+  dqcd: "Disabled for this experiment."
+  mfa: "FMARS MFA uses 5x5/7x7/9x9 branches, local 3x3 average-pool low/high decomposition, alpha=0.75, sigmoid spatial gate, Dropout2d=0.15, and residual gain initialized to 1e-3."

@@ -16,3 +16,5 @@ models/
 *.pt
 *.pth
 .venv_modal310
+*.ckpt
+artifacts/

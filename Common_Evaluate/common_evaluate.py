@@ -145,6 +145,15 @@ def build_requested_inference_config(
     evaluated_classes: List[str],
 ) -> Dict[str, Any]:
     """Return the complete model-specific inference request recorded in every result."""
+    v2_training_module = os.path.join(
+        os.path.dirname(CURRENT_DIR), "train_model", "train_improve_v2.py"
+    )
+    if not os.path.isfile(v2_training_module):
+        # Modal mounts the package at /root/train_model while this entrypoint
+        # itself is mounted at /root/common_evaluate.py.
+        v2_training_module = os.path.join(
+            CURRENT_DIR, "train_model", "train_improve_v2.py"
+        )
     return {
         "family": model_cfg.get("family"),
         "model_type": model_cfg.get("model_type"),
@@ -171,11 +180,24 @@ def build_requested_inference_config(
                     "use_rfdetr_123": bool(model_cfg.get("use_rfdetr_123", False)),
                     "use_qar": bool(model_cfg.get("use_qar", False)),
                     "use_iqcm": bool(model_cfg.get("use_iqcm", False)),
+                    "v2_improvements": dict(model_cfg.get("v2_improvements", {})),
                     "iqcm_adapter_sha256": (
                         sha256_source_file(
                             os.path.join(CURRENT_DIR, "rfdetr_custom_inference.py")
                         )
                         if model_cfg.get("use_iqcm", False)
+                        else None
+                    ),
+                    "v2_inference_adapter_sha256": (
+                        sha256_source_file(
+                            os.path.join(CURRENT_DIR, "rfdetr_v2_inference.py")
+                        )
+                        if model_cfg.get("v2_improvements")
+                        else None
+                    ),
+                    "v2_training_modules_sha256": (
+                        sha256_source_file(v2_training_module)
+                        if model_cfg.get("v2_improvements")
                         else None
                     ),
                 }
@@ -467,8 +489,8 @@ app = modal.App(APP_NAME)
 volume = modal.Volume.from_name(MODAL_VOLUME_NAME, create_if_missing=True)
 
 image = (
-    modal.Image.debian_slim(python_version="3.10")
-    .apt_install("git", "libgl1-mesa-glx", "libglib2.0-0")
+    modal.Image.debian_slim(python_version="3.11")
+    .apt_install("git", "libgl1", "libglib2.0-0")
     .pip_install(
         "torch==2.6.0",
         "torchvision==0.21.0",
@@ -500,6 +522,18 @@ image = image.add_local_file(
 LOCAL_MODELS_DIR = os.path.join(CURRENT_DIR, "models")
 if os.path.isdir(LOCAL_MODELS_DIR):
     image = image.add_local_dir(LOCAL_MODELS_DIR, remote_path="/models")
+
+# The v2 inference adapter reuses the exact AFPN/ASPP/EGM/MFA module
+# definitions from training. Keep these local mounts after all image build
+# steps so Modal adds the source files at container startup.
+image = image.add_local_file(
+    os.path.join(CURRENT_DIR, "rfdetr_v2_inference.py"),
+    remote_path="/root/rfdetr_v2_inference.py",
+)
+image = image.add_local_dir(
+    os.path.join(os.path.dirname(CURRENT_DIR), "train_model"),
+    remote_path="/root/train_model",
+)
 
 
 # ==============================================================================
@@ -1302,6 +1336,14 @@ class RFDETRAdapter:
             device=device,
             resolution=int(imgsz),
         )
+        if "v2_improvements" in model_cfg:
+            from rfdetr_v2_inference import attach_v2_inference
+
+            attach_v2_inference(
+                self.get_torch_module(),
+                weights_path,
+                model_cfg["v2_improvements"],
+            )
         if model_cfg.get("use_qar", False):
             self._attach_qar(weights_path, model_cfg)
         if model_cfg.get("use_iqcm", False):
