@@ -146,13 +146,13 @@ def build_requested_inference_config(
 ) -> Dict[str, Any]:
     """Return the complete model-specific inference request recorded in every result."""
     v2_training_module = os.path.join(
-        os.path.dirname(CURRENT_DIR), "train_model", "train_improve_v2.py"
+        os.path.dirname(CURRENT_DIR), "training", "train_improve_v2.py"
     )
     if not os.path.isfile(v2_training_module):
-        # Modal mounts the package at /root/train_model while this entrypoint
+        # Modal mounts the package at /root/training while this entrypoint
         # itself is mounted at /root/common_evaluate.py.
         v2_training_module = os.path.join(
-            CURRENT_DIR, "train_model", "train_improve_v2.py"
+            CURRENT_DIR, "training", "train_improve_v2.py"
         )
     return {
         "family": model_cfg.get("family"),
@@ -531,8 +531,8 @@ image = image.add_local_file(
     remote_path="/root/rfdetr_v2_inference.py",
 )
 image = image.add_local_dir(
-    os.path.join(os.path.dirname(CURRENT_DIR), "train_model"),
-    remote_path="/root/train_model",
+    os.path.join(os.path.dirname(CURRENT_DIR), "training"),
+    remote_path="/root/training",
 )
 
 

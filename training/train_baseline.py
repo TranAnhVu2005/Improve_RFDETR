@@ -11,11 +11,11 @@ import pandas as pd
 from pathlib import Path
 from typing import Callable, Optional
 
-from train_model.epoch_logger import EpochLogger
+from training.epoch_logger import EpochLogger
 
 
 DEFAULT_CONFIG_PATH = (
-    Path(__file__).resolve().parents[1] / "config" / "rfdetr_baseline.yaml"
+    Path(__file__).resolve().parents[1] / "configs" / "baseline.yaml"
 )
 
 

@@ -24,12 +24,12 @@ import torch.nn as nn
 import torch.nn.functional as F
 import yaml
 
-from train_model.epoch_logger import EpochLogger
+from training.epoch_logger import EpochLogger
 
 
 SUPPORTED_RFDETR_VERSION = "1.11.2"
 DEFAULT_CONFIG_PATH = (
-    Path(__file__).resolve().parents[1] / "config" / "rfdetr_improve_v1.yaml"
+    Path(__file__).resolve().parents[1] / "configs" / "v1" / "all6.yaml"
 )
 
 

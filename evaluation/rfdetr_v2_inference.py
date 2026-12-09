@@ -39,7 +39,7 @@ def attach_v2_inference(
     """
     import torch
     from rfdetr.utilities.io import _safe_torch_load
-    from train_model.train_improve_v2 import _attach_features
+    from training.train_improve_v2 import _attach_features
 
     expected_enabled = {"dqcd", "afpn", "aspp", "egm", "mfa"}
     if not expected_enabled.issubset(improvements) or not all(

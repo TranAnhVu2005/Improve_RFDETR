@@ -1,6 +1,6 @@
 # Training a variant on Modal
 
-> **Repo Standard Alignment (`TSV2026-122`)**: This repository standardizes on `rfdetr[train,loggers]==1.11.2`, `torch==2.6.0`, `torchvision==0.21.0`, `transformers>=5.1`, `max_epochs=80`, `patience=10`, `imgsz=640`, `batch_size=16`, `seed=42`, Modal Volume `rfdetr-storage` mounted at `/vol`, and entrypoint `train_model/modal_train.py` (`--mode baseline | improve | improve_v2` with `--config-path /workspace/config/<file>.yaml`). The notes below from the parallel `v8 / 1.10.1` branch are kept as reference patterns for smoke/probe/recipe checks.
+> **Repo Standard Alignment (`TSV2026-122`)**: This repository standardizes on `rfdetr[train,loggers]==1.11.2`, `torch==2.6.0`, `torchvision==0.21.0`, `transformers>=5.1`, `max_epochs=80`, `patience=10`, `imgsz=640`, `batch_size=16`, `seed=42`, Modal Volume `rfdetr-storage` mounted at `/vol`, and entrypoint `training/modal_train.py` (`--mode baseline | improve | improve_v2` with `--config-path /workspace/configs/<file>.yaml`). The notes below from the parallel `v8 / 1.10.1` branch are kept as reference patterns for smoke/probe/recipe checks.
 
 Base a new script on the newest one, `modal_rfdetr_m_decoupled_eiou_lqh_qar.py` (~1,000 lines,
 cleanest structure). The older 3,000-line scripts embed patch code inline. Don't copy that style:

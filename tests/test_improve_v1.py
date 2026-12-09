@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from train_model.train_improve_v1 import (
+from training.train_improve_v1 import (
     ImprovementConfig,
     _improvement_config,
     _merge_loss_dicts,
@@ -113,9 +113,10 @@ def test_improved_yaml_uses_supported_loss_key_and_encoder_lr():
     import yaml
 
     config_path = (
-    Path(__file__).resolve().parent
-    / "config"
-    / "rfdetr_improve_v1.yaml"
+    Path(__file__).resolve().parents[1]
+    / "configs"
+    / "v1"
+    / "all6.yaml"
     )
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     assert config["loss_weights"]["loss_ce"] == 1.0

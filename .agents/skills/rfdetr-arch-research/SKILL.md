@@ -1,6 +1,6 @@
 ---
 name: rfdetr-arch-research
-description: End-to-end workflow for improving the RF-DETR-M (`rfdetr==1.11.2`) object detector in this repository: diagnose the baseline, turn a technique from a paper (ASPP, EGM/edge, DQCD, MFA, AFPN, decoupled head, EIoU, quality head, QAR, etc.) into a modular patch/improvement, train it on Modal A100 (`train_model/modal_train.py`, 80 epochs, patience 10), score it only with `Common_Evaluate/common_evaluate.py` (`common-coco-v7-640-b1`), and decide whether the gain is real using paired bootstrap and multiple seeds. Use this skill whenever the user wants to add, modify, ablate, debug, train, evaluate, or compare an RF-DETR architecture or loss variant, register a model in `Common_Evaluate/common_evaluate.py` / `models_config*.json`, interpret mAP differences against the 0.8815 baseline, or write up results for the paper, including Vietnamese requests such as "cải tiến RF-DETR", "thêm module", "tối ưu kiến trúc", "chạy ablation", "so sánh với baseline".
+description: End-to-end workflow for improving the RF-DETR-M (`rfdetr==1.11.2`) object detector in this repository: diagnose the baseline, turn a technique from a paper (ASPP, EGM/edge, DQCD, MFA, AFPN, decoupled head, EIoU, quality head, QAR, etc.) into a modular patch/improvement, train it on Modal A100 (`training/modal_train.py`, 80 epochs, patience 10), score it only with `evaluation/common_evaluate.py` (`common-coco-v7-640-b1`), and decide whether the gain is real using paired bootstrap and multiple seeds. Use this skill whenever the user wants to add, modify, ablate, debug, train, evaluate, or compare an RF-DETR architecture or loss variant, register a model in `evaluation/common_evaluate.py` / `evaluation/profiles/*.json`, interpret mAP differences against the 0.8815 baseline, or write up results for the paper, including Vietnamese requests such as "cải tiến RF-DETR", "thêm module", "tối ưu kiến trúc", "chạy ablation", "so sánh với baseline".
 ---
 
 # RF-DETR-M architecture research in this repo
@@ -75,7 +75,7 @@ from `assets/patch_template.py` and read `references/patch-conventions.md`. The 
 
 ### 4. Train on Modal: smoke → probe → full
 
-Use `train_model/modal_train.py` (with `config/*.yaml`) and follow `references/modal-training.md`.
+Use `training/modal_train.py` (with `configs/*.yaml`) and follow `references/modal-training.md`.
 The repo standard image pins `rfdetr[train,loggers]==1.11.2`, `torch==2.6.0`, `torchvision==0.21.0`,
 and `transformers>=5.1` on Modal Volume `rfdetr-storage` (`/vol`). Keep the baseline recipe identical
 unless the recipe *is* the experiment: 80 epochs max, early stopping patience 10, batch 16, lr 1e-4,
@@ -92,9 +92,9 @@ full or multi-seed run. Smoke tests and probes are cheap and fine to run when as
 All selection (best epoch, weight soup, score-fusion beta, thresholds) happens on the
 **validation** split. The test split is touched only by `common_evaluate.py`.
 
-### 5. Evaluate only with `Common_Evaluate/common_evaluate.py`
+### 5. Evaluate only with `evaluation/common_evaluate.py`
 
-Test numbers for the paper come **only** from `Common_Evaluate/common_evaluate.py` under the repo's
+Test numbers for the paper come **only** from `evaluation/common_evaluate.py` under the repo's
 standard protocol (`common-coco-v7-640-b1`): COCOeval, conf 0.0, max 100 detections, batch 1, 640
 (operating point conf 0.55 / IoU 0.50). Never quote `rfdetr`'s own evaluator, training logs, or an
 ad-hoc matcher as a test result. Register or configure the variant by following

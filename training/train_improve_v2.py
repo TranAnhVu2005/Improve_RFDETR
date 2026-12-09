@@ -10,7 +10,7 @@ Integration notes:
   ASPP: it is applied to the AFPN P3 feature before RF-DETR's projector.
 * MFA is applied after the projector to each feature tensor before the encoder.
 
-The adaptation points above are recorded in config/rfdetr_improve_v2.yaml and
+The adaptation points above are recorded in configs/v2/all5.yaml and
 must not be described as exact reproduction of the papers' original datasets.
 """
 
@@ -29,7 +29,7 @@ import yaml
 
 
 DEFAULT_CONFIG_PATH = (
-    Path(__file__).resolve().parents[1] / "config" / "rfdetr_improve_v2.yaml"
+    Path(__file__).resolve().parents[1] / "configs" / "v2" / "all5.yaml"
 )
 
 
@@ -318,7 +318,7 @@ def _make_edge_targets(images: torch.Tensor,
 
 def _install(config: dict[str, Any]) -> None:
     """Install feature hooks alongside v1's verified DQCD criterion hooks."""
-    from train_model import train_improve_v1 as v1
+    from training import train_improve_v1 as v1
 
     module_model = importlib.import_module("rfdetr.training.module_model")
     if getattr(module_model, "_improve_v2_installed", False):
@@ -405,7 +405,7 @@ def train_rfdetr(dataset_dir: str | None = None,
                  "weighted_tversky", "hard_negative_mining"):
         if improvements.get(name) is not False:
             raise ValueError(f"v2 requires improvements.{name}: false.")
-    from train_model import train_improve_v1 as v1
+    from training import train_improve_v1 as v1
 
     if bool(training.get("resume", False)):
         checkpoint_dir = Path(config.get("outputs", {}).get(

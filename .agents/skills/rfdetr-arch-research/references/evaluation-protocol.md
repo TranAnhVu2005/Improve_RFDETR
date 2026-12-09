@@ -1,6 +1,6 @@
-# Test evaluation with `Common_Evaluate/common_evaluate.py`
+# Test evaluation with `evaluation/common_evaluate.py`
 
-> **Repo Standard Alignment (`TSV2026-122`)**: This repository standardizes on protocol **`common-coco-v7-640-b1`**, `rfdetr==1.11.2`, `torch==2.6.0`, `torchvision==0.21.0`, `transformers>=5.1`, Modal Volume `rfdetr-storage` (`/vol`), dataset `/vol/datasets/completed-project-5/coco` (1,481 test images, 32 classes), and entrypoint `Common_Evaluate/common_evaluate.py`. Archived evaluation results live in `experiments/v1/` and `experiments/v2/`. Never compare `v7` results against `v8` results directly.
+> **Repo Standard Alignment (`TSV2026-122`)**: This repository standardizes on protocol **`common-coco-v7-640-b1`**, `rfdetr==1.11.2`, `torch==2.6.0`, `torchvision==0.21.0`, `transformers>=5.1`, Modal Volume `rfdetr-storage` (`/vol`), dataset `/vol/datasets/completed-project-5/coco` (1,481 test images, 32 classes), and entrypoint `evaluation/common_evaluate.py`. Archived evaluation results live in `experiments/v1/` and `experiments/v2/`. Never compare `v7` results against `v8` results directly.
 
 ## Protocol (do not change per experiment)
 

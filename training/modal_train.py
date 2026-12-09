@@ -61,6 +61,10 @@ def _build_image(
             "**/__pycache__",
             "**/*.pth",
             "**/events.out.tfevents.*",
+            "docs/**",
+            "papers/**",
+            "experiments/**",
+            "artifacts/**",
         ],
     )
 
@@ -156,9 +160,9 @@ def ensure_roboflow_dataset(dataset_dir: str = DEFAULT_DATASET_DIR) -> str:
 )
 def train_baseline(
     dataset_dir: str = "/vol/datasets/completed-project-5/coco",
-    config_path: str = "/workspace/config/rfdetr_baseline.yaml",
+    config_path: str = "/workspace/configs/baseline.yaml",
 ) -> str:
-    from train_model.train_baseline import train_rfdetr
+    from training.train_baseline import train_rfdetr
 
     return train_rfdetr(
         dataset_dir=dataset_dir,
@@ -175,9 +179,9 @@ def train_baseline(
 )
 def train_improved(
     dataset_dir: str = "/vol/datasets/completed-project-5/coco",
-    config_path: str = "/workspace/config/rfdetr_improve_v1.yaml",
+    config_path: str = "/workspace/configs/v1/all6.yaml",
 ) -> str:
-    from train_model.train_improve_v1 import train_rfdetr
+    from training.train_improve_v1 import train_rfdetr
 
     return train_rfdetr(
         dataset_dir=dataset_dir,
@@ -194,9 +198,9 @@ def train_improved(
 )
 def train_improved_v2(
     dataset_dir: str = "/vol/datasets/completed-project-5/coco",
-    config_path: str = "/workspace/config/rfdetr_improve_v2.yaml",
+    config_path: str = "/workspace/configs/v2/all5.yaml",
 ) -> str:
-    from train_model.train_improve_v2 import train_rfdetr
+    from training.train_improve_v2 import train_rfdetr
 
     return train_rfdetr(
         dataset_dir=dataset_dir,
@@ -218,7 +222,7 @@ def main(
     if mode == "baseline":
         checkpoint = train_baseline.remote(
             dataset_dir=dataset_dir,
-            config_path=config_path or "/workspace/config/rfdetr_baseline.yaml",
+            config_path=config_path or "/workspace/configs/baseline.yaml",
         )
     elif mode == "improve":
         # Submit as a durable background input. Do not wait on .get() here:
@@ -226,7 +230,7 @@ def main(
         # training input's lifetime to this local entrypoint.
         function_call = train_improved.spawn(
             dataset_dir=dataset_dir,
-            config_path=config_path or "/workspace/config/rfdetr_improve_v1.yaml",
+            config_path=config_path or "/workspace/configs/v1/all6.yaml",
         )
         print(
             "Improved training submitted as a background Modal FunctionCall. "
@@ -237,7 +241,7 @@ def main(
     elif mode == "improve_v2":
         function_call = train_improved_v2.spawn(
             dataset_dir=dataset_dir,
-            config_path=config_path or "/workspace/config/rfdetr_improve_v2.yaml",
+            config_path=config_path or "/workspace/configs/v2/all5.yaml",
         )
         print(
             "RF-DETR v2 training submitted as a background Modal FunctionCall. "

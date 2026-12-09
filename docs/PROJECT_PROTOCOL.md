@@ -25,8 +25,8 @@
 
 ## 3. Chuẩn đánh giá & Quy tắc kết luận
 
-- **Evaluator chính thức**: [`Common_Evaluate/common_evaluate.py`](../Common_Evaluate/common_evaluate.py) với protocol `common-coco-v7-640-b1` (`pycocotools.COCOeval`, `conf=0.0`, `max_det=100`, `imgsz=640`, `batch=1`; operating point `conf=0.55`, `IoU=0.50`).
-- **Confusion Matrix**: `Common_Evaluate` chỉ xuất COCO metrics và per-class CSV; nếu cần confusion matrix theo protocol báo cáo (`conf=0.01`, IoU step `0.05`), chạy bằng script đánh giá riêng của nhóm.
+- **Evaluator chính thức**: [`evaluation/common_evaluate.py`](../evaluation/common_evaluate.py) với protocol `common-coco-v7-640-b1` (`pycocotools.COCOeval`, `conf=0.0`, `max_det=100`, `imgsz=640`, `batch=1`; operating point `conf=0.55`, `IoU=0.50`).
+- **Confusion Matrix**: `evaluation/` chỉ xuất COCO metrics và per-class CSV; nếu cần confusion matrix theo protocol báo cáo (`conf=0.01`, IoU step `0.05`), chạy bằng script đánh giá riêng của nhóm.
 - **Quy tắc tuyên bố kết quả**:
   - Không bao giờ so sánh chéo giữa các protocol khác nhau (ví dụ `v7` vs `v8`).
   - `|ΔmAP50-95| < 0.003` trên 1 seed = **chưa có khác biệt đáng kể** (nằm trong nhiễu giữa các lần train), không được kết luận cải thiện.
