@@ -1,0 +1,2 @@
+﻿Mô hình,Precision,Recall,F1,mAP@50,mAP@50-95,mAP@75,AR@100,Patience,GFLOPs,Parameters,Latency,FPS,Trạng thái
+RF-DETR Medium + v4 FDR + DGQP/QAR (Single EMA),0.9720,0.9496,0.9607,0.9845,0.8659,0.9505,0.9145,10,39.12,33.70,25.87,38.66,Hoàn tất đánh giá

@@ -2,18 +2,15 @@
 
 from __future__ import annotations
 
-import csv
 import importlib
 import importlib.metadata
 import inspect
 import json
 import math
-import random
 import shutil
 import signal
 import threading
 import time
-import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from types import MethodType
@@ -839,93 +836,6 @@ def _improvement_config(raw: dict[str, Any]) -> tuple[ImprovementConfig, dict[st
     return options, weights
 
 
-def _read_validation_map(output_dir: Path) -> float:
-    from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
-
-    event_files = sorted(output_dir.rglob("events.out.tfevents.*"))
-    candidates: list[tuple[int, float]] = []
-    for event_file in event_files:
-        accumulator = EventAccumulator(str(event_file))
-        accumulator.Reload()
-        tags = accumulator.Tags().get("scalars", [])
-        tag = next(
-            (candidate for candidate in ("val/mAP_50_95",
-             "val/mAP50_95") if candidate in tags),
-            None,
-        )
-        if tag:
-            candidates.extend(
-                (event.step, float(event.value)) for event in accumulator.Scalars(tag)
-            )
-    if not candidates:
-        raise RuntimeError(
-            f"No validation mAP@0.5:0.95 TensorBoard scalar found under {output_dir}."
-        )
-    score = max(candidates, key=lambda item: item[0])[1]
-    if not math.isfinite(score) or not 0.0 <= score <= 1.0:
-        raise RuntimeError(
-            f"Validation mAP is outside the expected [0, 1] range: {score}.")
-    return score
-
-
-def _rfo_initial_population(
-    settings: dict[str, Any], rng: random.Random
-) -> list[dict[str, float | int]]:
-    population_size = int(settings.get("population", 3))
-    if population_size < 2:
-        raise ValueError("RFO population must be >= 2.")
-    bounds = {
-        "lr": (math.log(1e-5), math.log(3e-4)),
-        "weight_decay": (math.log(1e-6), math.log(1e-3)),
-    }
-    query_choices = [100, 200, 300]
-    batch_choices = [4, 8, 16]
-
-    def random_fox() -> dict[str, float | int]:
-        return {
-            "lr": math.exp(rng.uniform(*bounds["lr"])),
-            "weight_decay": math.exp(rng.uniform(*bounds["weight_decay"])),
-            "num_queries": rng.choice(query_choices),
-            "batch_size": rng.choice(batch_choices),
-        }
-
-    return [random_fox() for _ in range(population_size)]
-
-
-def _rfo_next_generation(
-    population: list[dict[str, float | int]],
-    best: dict[str, float | int],
-    rng: random.Random,
-) -> list[dict[str, float | int]]:
-    """Exploit around the best validation candidate while retaining bounded exploration."""
-    bounds = {
-        "lr": (math.log(1e-5), math.log(3e-4)),
-        "weight_decay": (math.log(1e-6), math.log(1e-3)),
-    }
-    query_choices = [100, 200, 300]
-    batch_choices = [4, 8, 16]
-    next_population: list[dict[str, float | int]] = []
-    for fox in population:
-        next_fox: dict[str, float | int] = {}
-        for key, (lower, upper) in bounds.items():
-            current = math.log(float(fox[key]))
-            prey = math.log(float(best[key]))
-            distance = abs(prey - current)
-            step = rng.random() * distance
-            exploration = (rng.random() - 0.5) * (upper - lower) * 0.2
-            next_fox[key] = math.exp(
-                min(upper, max(lower, current + rng.random() * step + exploration))
-            )
-        next_fox["num_queries"] = rng.choice(
-            [int(best["num_queries"]), rng.choice(query_choices)]
-        )
-        next_fox["batch_size"] = rng.choice(
-            [int(best["batch_size"]), rng.choice(batch_choices)]
-        )
-        next_population.append(next_fox)
-    return next_population
-
-
 def _model_class(variant: str) -> type[Any]:
     package = importlib.import_module("rfdetr")
     model_class = getattr(package, variant, None)
@@ -1272,100 +1182,12 @@ def train_rfdetr(
 
     signal.signal(signal.SIGTERM, handle_sigterm)
     try:
-        rfo = dict(config.get("rfo", {}))
-        if rfo["enabled"]:
-            trial_epochs = int(rfo.get("epochs_per_trial", 3))
-            generations = int(rfo.get("generations", 2))
-            if trial_epochs < 1 or generations < 1:
-                raise ValueError("RFO epochs_per_trial must be >= 1.")
-            rng = random.Random(seed)
-            population = _rfo_initial_population(rfo, rng)
-            population[0] = {
-                "lr": float(training.get("lr", 1e-4)),
-                "weight_decay": float(training.get("weight_decay", 1e-4)),
-                "num_queries": int(model_config.get("num_queries", 300)),
-                "batch_size": int(training.get("batch_size", 16)),
-            }
-            results: list[dict[str, Any]] = []
-            best_candidate: dict[str, float | int] | None = None
-            best_score = -math.inf
-            trials_root = (
-                checkpoint_dir / "rfo_trials" / f"run_{uuid.uuid4().hex[:8]}"
-            )
-            trials_root.mkdir(parents=True, exist_ok=True)
-            print(
-                f"[*] RFO validation search: {len(population) * generations} candidates, "
-                f"{trial_epochs} epochs each; objective=mAP@0.5:0.95."
-            )
-            index = 0
-            for generation in range(generations):
-                for candidate in population:
-                    index += 1
-                    trial_dir = trials_root / f"candidate_{index:03d}"
-                    trial_dir.mkdir(parents=True, exist_ok=False)
-                    model = _make_model(
-                        model_class,
-                        resolution,
-                        int(candidate["num_queries"]),
-                        pretrained,
-                    )
-                    model.train(
-                        **_training_kwargs(
-                            dataset_dir,
-                            training,
-                            trial_dir,
-                            candidate,
-                            epochs=trial_epochs,
-                        )
-                    )
-                    score = _read_validation_map(trial_dir)
-                    result = {
-                        "generation": generation + 1,
-                        "candidate": index,
-                        **candidate,
-                        "val_mAP50_95": score,
-                    }
-                    results.append(result)
-                    if score > best_score:
-                        best_score = score
-                        best_candidate = dict(candidate)
-                    print(f"[RFO] {result}")
-                    shutil.rmtree(trial_dir)
-                    with (logs_dir / "rfo_results.csv").open(
-                        "w", newline="", encoding="utf-8"
-                    ) as result_file:
-                        writer = csv.DictWriter(
-                            result_file, fieldnames=list(results[0])
-                        )
-                        writer.writeheader()
-                        writer.writerows(results)
-                    if commit_fn is not None:
-                        commit_fn()
-                if generation + 1 < generations:
-                    if best_candidate is None:
-                        raise RuntimeError(
-                            "RFO has no validation-scored candidate to follow."
-                        )
-                    population = _rfo_next_generation(
-                        population, best_candidate, rng
-                    )
-            if best_candidate is None:
-                raise RuntimeError(
-                    "RFO completed without a validation-scored candidate.")
-            (logs_dir / "rfo_best.json").write_text(
-                json.dumps(
-                    {"validation_map50_95": best_score, **best_candidate},
-                    indent=2,
-                ),
-                encoding="utf-8",
-            )
-        else:
-            best_candidate = {
-                "lr": float(training.get("lr", 1e-4)),
-                "weight_decay": float(training.get("weight_decay", 1e-4)),
-                "num_queries": int(model_config.get("num_queries", 300)),
-                "batch_size": int(training.get("batch_size", 16)),
-            }
+        best_candidate = {
+            "lr": float(training.get("lr", 1e-4)),
+            "weight_decay": float(training.get("weight_decay", 1e-4)),
+            "num_queries": int(model_config.get("num_queries", 300)),
+            "batch_size": int(training.get("batch_size", 16)),
+        }
 
         final_model = _make_model(
             model_class,

@@ -1,0 +1,2 @@
+﻿Mô hình,Precision,Recall,F1,mAP@50,mAP@50-95,mAP@75,AR@100,Patience,GFLOPs,Parameters,Latency,FPS,Trạng thái
+RF-DETR Medium (Baseline rfdetr 1.11.2),0.9801,0.9716,0.9759,0.9866,0.8783,0.9561,0.9161,10,39.09,33.60,20.66,48.40,Hoàn tất đánh giá

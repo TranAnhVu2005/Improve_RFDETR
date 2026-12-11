@@ -8,7 +8,10 @@ Nghiên cứu cải tiến mô hình **RF-DETR-Medium** (`rfdetr==1.11.2`) phụ
 
 ```text
 improve-model-code/
+├── AGENTS.md                          # Quy tắc bắt buộc & bộ lệnh chuẩn cho mọi AI agent
+├── PROJECT_CONTEXT.md                 # Tóm tắt nhanh toàn bộ dự án, kết quả & điểm nghẽn
 ├── .agents/
+│   ├── rules/                         # Always-on project rules cho Antigravity
 │   └── skills/
 │       └── rfdetr-arch-research/      # Bộ skill quy trình nghiên cứu, templates & scripts phân tích
 ├── docs/                              # Hồ sơ đề tài, báo cáo tổng kết & tài liệu chuẩn dự án
@@ -24,22 +27,25 @@ improve-model-code/
 ├── configs/                           # Cấu hình huấn luyện YAML (18 file)
 │   ├── baseline.yaml                  # Cấu hình RF-DETR-Medium baseline
 │   ├── v1/                            # Cấu hình nhánh v1 (all6, dqcd_only, qar_only, iqcm_only, hifrm_only, scu_only, lue_only)
-│   └── v2/                            # Cấu hình nhánh v2 (all5 và 9 tổ hợp ablation AFPN/ASPP/EGM/MFA/DQCD)
+│   ├── v2/                            # Cấu hình nhánh v2 (all5 và 9 tổ hợp ablation AFPN/ASPP/EGM/MFA/DQCD)
+│   └── v3/                            # Cấu hình nhánh v3 (Lightweight ASPP + EIoU: 5 cấu hình ablation)
 ├── training/                          # Mã nguồn huấn luyện trên Modal A100
-│   ├── modal_train.py                 # Entrypoint chạy job GPU trên Modal (--mode baseline | improve | improve_v2)
+│   ├── modal_train.py                 # Entrypoint chạy job GPU trên Modal (--mode baseline | improve | improve_v2 | improve_v3)
+│   ├── rfdetr_v3_patch.py             # Patch dùng chung train & eval cho nhánh v3 (Post-Projector ASPP + EIoU)
 │   ├── train_baseline.py              # Script huấn luyện RF-DETR-Medium baseline
 │   ├── train_improve_v1.py            # Script huấn luyện nhánh cải tiến v1 (QAR, DQCD, IQCM, HIFRM, SCU, LUE)
 │   ├── train_improve_v2.py            # Script huấn luyện nhánh cải tiến v2 (DQCD, AFPN, ASPP, EGM, MFA)
+│   ├── train_improve_v3.py            # Script huấn luyện nhánh cải tiến v3 (ASPP + EIoU)
 │   └── epoch_logger.py                # Ghi và đồng bộ log loss/metrics từng epoch
 ├── evaluation/                        # Đánh giá chuẩn COCO trên tập Test
 │   ├── common_evaluate.py             # Script đánh giá COCO chính thức (common-coco-v7-640-b1)
 │   ├── rfdetr_custom_inference.py     # Adapter khôi phục QAR/IQCM cho nhánh v1 lúc inference
 │   ├── rfdetr_v2_inference.py         # Adapter khôi phục AFPN/ASPP/EGM/MFA cho nhánh v2 lúc inference
 │   ├── models_config.json             # Cấu hình benchmark mặc định dùng chung
-│   ├── training_config.json           # Snapshot cấu hình train lưu kèm
 │   ├── profiles/                      # Profile đánh giá JSON tách riêng cho từng ablation
 │   │   ├── v1/                        # 6 profile v1 (dqcd_only, qar_only, iqcm_only, hifrm_only, scu_only, lue_only)
-│   │   └── v2/                        # 10 profile v2 (all5, aspp_egm_mfa, afpn_aspp, ...)
+│   │   ├── v2/                        # 10 profile v2 (all5, aspp_egm_mfa, afpn_aspp, ...)
+│   │   └── v3/                        # 5 profile v3 (aspp_d6_12_18, aspp_d3_6_12, eiou_only, ...)
 │   └── README.md                      # Hướng dẫn vận hành đánh giá trên Modal / Local
 ├── experiments/                       # Lưu trữ kết quả đánh giá đã hoàn tất (tách khỏi code)
 │   ├── v1/                            # 7 thư mục kết quả nhánh v1
@@ -86,6 +92,9 @@ modal run --detach .\training\modal_train.py --mode improve --config-path /works
 
 # Nhánh cải tiến v2 (ví dụ aspp_egm_mfa.yaml, all5.yaml, ...)
 modal run --detach .\training\modal_train.py --mode improve_v2 --config-path /workspace/configs/v2/<ten_config>.yaml
+
+# Nhánh cải tiến v3 (ví dụ aspp_d3_6_12.yaml, eiou_only.yaml, aspp_d3_6_12_eiou.yaml)
+modal run --detach .\training\modal_train.py --mode improve_v3 --config-path /workspace/configs/v3/<ten_config>.yaml
 ```
 
 > Lưu ý: `--detach` giúp job tiếp tục chạy trên Modal sau khi đóng terminal; kiểm tra `FunctionCall ID` và log trên Modal Dashboard. Các thí nghiệm mới cần đặt `resume: false` và thư mục `outputs` riêng trong YAML.

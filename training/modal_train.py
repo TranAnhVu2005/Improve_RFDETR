@@ -1,6 +1,7 @@
 """Modal entrypoint for baseline or improved RF-DETR training."""
 
 import importlib
+import json
 import os
 import shutil
 import tempfile
@@ -153,7 +154,7 @@ def ensure_roboflow_dataset(dataset_dir: str = DEFAULT_DATASET_DIR) -> str:
 
 
 @app.function(
-    image=image,
+    image=improved_image,
     gpu="A100",
     timeout=24 * 60 * 60,
     volumes={VOLUME_ROOT: volume},
@@ -209,21 +210,262 @@ def train_improved_v2(
     )
 
 
+def _resolve_v3_eval_config(
+    config_path: str,
+    best_checkpoint: str,
+    dataset_dir: str,
+    eval_profile: str | None = None,
+    seed: int | None = None,
+) -> dict:
+    from training.train_improve_v3 import _resolve_v3_eval_config as _resolve
+
+    return _resolve(
+        config_path=config_path,
+        best_checkpoint=best_checkpoint,
+        dataset_dir=dataset_dir,
+        eval_profile=eval_profile,
+        seed=seed,
+        remote_root=REMOTE_ROOT,
+    )
+
+
+@app.function(
+    image=improved_image,
+    gpu="A100",
+    timeout=24 * 60 * 60,
+    volumes={VOLUME_ROOT: volume},
+)
+def train_improved_v3(
+    dataset_dir: str = "/vol/datasets/completed-project-5/coco",
+    config_path: str = "/workspace/configs/v3/aspp_d3_6_12_eiou.yaml",
+    seed: int | None = None,
+    probe: bool = False,
+    auto_eval: bool = False,
+    eval_profile: str | None = None,
+) -> str:
+    from training.train_improve_v3 import train_rfdetr
+
+    best_checkpoint = train_rfdetr(
+        dataset_dir=dataset_dir,
+        config_path=config_path,
+        commit_fn=volume.commit,
+        seed=seed,
+        probe=probe,
+    )
+    if auto_eval:
+        eval_cfg = _resolve_v3_eval_config(
+            config_path=config_path,
+            best_checkpoint=best_checkpoint,
+            dataset_dir=dataset_dir,
+            eval_profile=eval_profile,
+            seed=seed,
+        )
+        print(
+            "[AUTO-EVAL] Triggering deployed evaluator "
+            "'app-common-coco-evaluate/evaluate_models_cloud'...",
+            flush=True,
+        )
+        eval_fn = modal.Function.from_name(
+            "app-common-coco-evaluate", "evaluate_models_cloud"
+        )
+        files_data = eval_fn.remote(
+            model_names=["RFDETR_Medium"], config_dict=eval_cfg
+        )
+        out_dir = eval_cfg["modal_settings"]["cloud_output_dir"]
+        if isinstance(files_data, dict) and "result_RFDETR_Medium.json" in files_data:
+            res = json.loads(
+                files_data["result_RFDETR_Medium.json"].decode("utf-8")
+            )
+            print(
+                "[AUTO-EVAL] Test Results "
+                f"(mAP@50-95={res.get('mAP50_95')}, "
+                f"mAP@50={res.get('mAP50')}, "
+                f"mAP@75={res.get('mAP75')}, "
+                f"AP_medium={res.get('AP_medium')}, "
+                f"AP_large={res.get('AP_large')}, "
+                f"P={res.get('Precision')}, "
+                f"R={res.get('Recall')}, "
+                f"F1={res.get('F1')}, "
+                f"FPS={res.get('FPS')}) | "
+                f"Volume output root: {out_dir}",
+                flush=True,
+            )
+        else:
+            print(
+                f"[AUTO-EVAL] Finished; check Modal Volume under {out_dir}.",
+                flush=True,
+            )
+    return best_checkpoint
+
+
+@app.function(
+    image=improved_image,
+    gpu="A100",
+    timeout=30 * 60,
+)
+def smoke_test_improved_v3(
+    config_path: str = "/workspace/configs/v3/aspp_d3_6_12_eiou.yaml",
+) -> None:
+    from training.train_improve_v3 import smoke_test_v3
+
+    smoke_test_v3(config_path=config_path)
+
+
+def _resolve_v4_eval_config(
+    config_path: str,
+    best_checkpoint: str,
+    dataset_dir: str,
+    eval_profile: str | None = None,
+    seed: int | None = None,
+) -> dict:
+    from training.train_improve_v4 import _resolve_v4_eval_config as _resolve
+
+    return _resolve(
+        config_path=config_path,
+        best_checkpoint=best_checkpoint,
+        dataset_dir=dataset_dir,
+        eval_profile=eval_profile,
+        seed=seed,
+        remote_root=REMOTE_ROOT,
+    )
+
+
+@app.function(
+    image=improved_image,
+    gpu="A100",
+    timeout=24 * 60 * 60,
+    volumes={VOLUME_ROOT: volume},
+)
+def train_improved_v4(
+    dataset_dir: str = "/vol/datasets/completed-project-5/coco",
+    config_path: str = "/workspace/configs/v4/full.yaml",
+    seed: int | None = None,
+    probe: bool = False,
+    auto_eval: bool = False,
+    eval_profile: str | None = None,
+) -> str:
+    from training.train_improve_v4 import train_rfdetr
+
+    best_checkpoint = train_rfdetr(
+        dataset_dir=dataset_dir,
+        config_path=config_path,
+        commit_fn=volume.commit,
+        seed=seed,
+        probe=probe,
+    )
+    if auto_eval:
+        eval_cfg = _resolve_v4_eval_config(
+            config_path=config_path,
+            best_checkpoint=best_checkpoint,
+            dataset_dir=dataset_dir,
+            eval_profile=eval_profile,
+            seed=seed,
+        )
+        print(
+            "[AUTO-EVAL] Triggering deployed evaluator "
+            "'app-common-coco-evaluate/evaluate_models_cloud'...",
+            flush=True,
+        )
+        eval_fn = modal.Function.from_name(
+            "app-common-coco-evaluate", "evaluate_models_cloud"
+        )
+        files_data = eval_fn.remote(
+            model_names=["RFDETR_Medium"], config_dict=eval_cfg
+        )
+        out_dir = eval_cfg["modal_settings"]["cloud_output_dir"]
+        if isinstance(files_data, dict) and "result_RFDETR_Medium.json" in files_data:
+            res = json.loads(
+                files_data["result_RFDETR_Medium.json"].decode("utf-8")
+            )
+            print(
+                "[AUTO-EVAL] Test Results "
+                f"(mAP@50-95={res.get('mAP50_95')}, "
+                f"mAP@50={res.get('mAP50')}, "
+                f"mAP@75={res.get('mAP75')}, "
+                f"AP_medium={res.get('AP_medium')}, "
+                f"AP_large={res.get('AP_large')}, "
+                f"P={res.get('Precision')}, "
+                f"R={res.get('Recall')}, "
+                f"F1={res.get('F1')}, "
+                f"FPS={res.get('FPS')}) | "
+                f"Volume output root: {out_dir}",
+                flush=True,
+            )
+        else:
+            print(
+                f"[AUTO-EVAL] Finished; check Modal Volume under {out_dir}.",
+                flush=True,
+            )
+    return best_checkpoint
+
+
+@app.function(
+    image=improved_image,
+    gpu="A100",
+    timeout=30 * 60,
+)
+def smoke_test_improved_v4(
+    config_path: str = "/workspace/configs/v4/full.yaml",
+) -> None:
+    from training.train_improve_v4 import smoke_test_v4
+
+    smoke_test_v4(config_path=config_path)
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "baseline",
     dataset_dir: str = DEFAULT_DATASET_DIR,
     config_path: str | None = None,
+    seed: int | None = None,
+    smoke_test_only: bool = False,
+    probe: bool = False,
+    auto_eval: bool = False,
+    eval_profile: str | None = None,
 ) -> None:
-    if mode not in ("baseline", "improve", "improve_v2"):
-        raise ValueError("mode must be 'baseline', 'improve', or 'improve_v2'.")
+    if mode not in ("baseline", "improve", "improve_v2", "improve_v3", "improve_v4"):
+        raise ValueError(
+            "mode must be 'baseline', 'improve', 'improve_v2', 'improve_v3', or 'improve_v4'."
+        )
+    if probe and smoke_test_only:
+        raise ValueError("--probe and --smoke-test-only cannot be used together.")
+    if probe and mode not in ("improve_v3", "improve_v4"):
+        raise ValueError("--probe is currently supported for mode='improve_v3' or 'improve_v4'.")
+    if auto_eval and smoke_test_only:
+        raise ValueError("--auto-eval cannot be used with --smoke-test-only.")
+    if auto_eval and probe:
+        raise ValueError(
+            "--auto-eval cannot be used with --probe (do not evaluate the test set on a 1-epoch probe)."
+        )
+    if auto_eval and mode not in ("improve_v3", "improve_v4"):
+        raise ValueError("--auto-eval is currently supported for mode='improve_v3' or 'improve_v4'.")
+    if smoke_test_only:
+        if mode == "improve_v3":
+            smoke_test_improved_v3.remote(
+                config_path=config_path or "/workspace/configs/v3/aspp_d3_6_12_eiou.yaml"
+            )
+        elif mode == "improve_v4":
+            smoke_test_improved_v4.remote(
+                config_path=config_path or "/workspace/configs/v4/full.yaml"
+            )
+        else:
+            raise ValueError(
+                "--smoke-test-only is currently supported for mode='improve_v3' or 'improve_v4'."
+            )
+        return
 
     dataset_dir = ensure_roboflow_dataset.remote(dataset_dir)
     if mode == "baseline":
-        checkpoint = train_baseline.remote(
+        function_call = train_baseline.spawn(
             dataset_dir=dataset_dir,
             config_path=config_path or "/workspace/configs/baseline.yaml",
         )
+        print(
+            "RF-DETR baseline (rfdetr==1.11.2) submitted as a background Modal FunctionCall. "
+            f"FunctionCall ID: {function_call.object_id}. "
+            "Monitor it in the Modal Dashboard."
+        )
+        return
     elif mode == "improve":
         # Submit as a durable background input. Do not wait on .get() here:
         # the user should be able to close the local terminal without tying the
@@ -245,6 +487,72 @@ def main(
         )
         print(
             "RF-DETR v2 training submitted as a background Modal FunctionCall. "
+            f"FunctionCall ID: {function_call.object_id}. "
+            "Monitor it in the Modal Dashboard."
+        )
+        return
+    elif mode == "improve_v3":
+        resolved_config = config_path or "/workspace/configs/v3/aspp_d3_6_12_eiou.yaml"
+        if probe:
+            checkpoint = train_improved_v3.remote(
+                dataset_dir=dataset_dir,
+                config_path=resolved_config,
+                seed=seed,
+                probe=True,
+            )
+            print(f"RF-DETR v3 1-epoch probe finished. Best checkpoint: {checkpoint}")
+            return
+        if auto_eval:
+            _resolve_v3_eval_config(
+                config_path=resolved_config,
+                best_checkpoint="/vol/checkpoints/placeholder/best.pth",
+                dataset_dir=dataset_dir,
+                eval_profile=eval_profile,
+                seed=seed,
+            )
+        function_call = train_improved_v3.spawn(
+            dataset_dir=dataset_dir,
+            config_path=resolved_config,
+            seed=seed,
+            auto_eval=auto_eval,
+            eval_profile=eval_profile,
+        )
+        print(
+            "RF-DETR v3 training submitted as a background Modal FunctionCall"
+            f" (auto_eval={auto_eval}). "
+            f"FunctionCall ID: {function_call.object_id}. "
+            "Monitor it in the Modal Dashboard."
+        )
+        return
+    elif mode == "improve_v4":
+        resolved_config = config_path or "/workspace/configs/v4/full.yaml"
+        if probe:
+            checkpoint = train_improved_v4.remote(
+                dataset_dir=dataset_dir,
+                config_path=resolved_config,
+                seed=seed,
+                probe=True,
+            )
+            print(f"RF-DETR v4 1-epoch probe finished. Best checkpoint: {checkpoint}")
+            return
+        if auto_eval:
+            _resolve_v4_eval_config(
+                config_path=resolved_config,
+                best_checkpoint="/vol/checkpoints/placeholder/best.pth",
+                dataset_dir=dataset_dir,
+                eval_profile=eval_profile,
+                seed=seed,
+            )
+        function_call = train_improved_v4.spawn(
+            dataset_dir=dataset_dir,
+            config_path=resolved_config,
+            seed=seed,
+            auto_eval=auto_eval,
+            eval_profile=eval_profile,
+        )
+        print(
+            "RF-DETR v4 training submitted as a background Modal FunctionCall"
+            f" (auto_eval={auto_eval}). "
             f"FunctionCall ID: {function_call.object_id}. "
             "Monitor it in the Modal Dashboard."
         )

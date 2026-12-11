@@ -7,6 +7,7 @@
 Results/
 Common_Evaluate_Results/
 __pycache__/
+.pytest_cache/
 *.pyc
 .venv/
 .venv_*/

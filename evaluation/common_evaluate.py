@@ -145,14 +145,19 @@ def build_requested_inference_config(
     evaluated_classes: List[str],
 ) -> Dict[str, Any]:
     """Return the complete model-specific inference request recorded in every result."""
-    v2_training_module = os.path.join(
-        os.path.dirname(CURRENT_DIR), "training", "train_improve_v2.py"
+    v3_patch_module = os.path.join(
+        os.path.dirname(CURRENT_DIR), "training", "rfdetr_v3_patch.py"
     )
-    if not os.path.isfile(v2_training_module):
-        # Modal mounts the package at /root/training while this entrypoint
-        # itself is mounted at /root/common_evaluate.py.
-        v2_training_module = os.path.join(
-            CURRENT_DIR, "training", "train_improve_v2.py"
+    if not os.path.isfile(v3_patch_module):
+        v3_patch_module = os.path.join(
+            CURRENT_DIR, "training", "rfdetr_v3_patch.py"
+        )
+    v4_patch_module = os.path.join(
+        os.path.dirname(CURRENT_DIR), "training", "rfdetr_v4_patch.py"
+    )
+    if not os.path.isfile(v4_patch_module):
+        v4_patch_module = os.path.join(
+            CURRENT_DIR, "training", "rfdetr_v4_patch.py"
         )
     return {
         "family": model_cfg.get("family"),
@@ -198,6 +203,18 @@ def build_requested_inference_config(
                     "v2_training_modules_sha256": (
                         sha256_source_file(v2_training_module)
                         if model_cfg.get("v2_improvements")
+                        else None
+                    ),
+                    "v3_improvements": dict(model_cfg.get("v3_improvements", {})),
+                    "v3_patch_sha256": (
+                        sha256_source_file(v3_patch_module)
+                        if model_cfg.get("v3_improvements")
+                        else None
+                    ),
+                    "v4_improvements": dict(model_cfg.get("v4_improvements", {})),
+                    "v4_patch_sha256": (
+                        sha256_source_file(v4_patch_module)
+                        if model_cfg.get("v4_improvements")
                         else None
                     ),
                 }
@@ -1328,6 +1345,64 @@ class RFDETRAdapter:
         if model_class is None:
             raise ValueError(f"Không tìm thấy class {model_class_name} trong package rfdetr")
 
+        v3_cfg = model_cfg.get("v3_improvements")
+        v4_cfg = model_cfg.get("v4_improvements")
+        if v3_cfg is not None and v4_cfg is not None:
+            raise ValueError("Cannot enable both v3_improvements and v4_improvements simultaneously.")
+
+        try:
+            from training import rfdetr_v3_patch as _v3_cleanup
+            _v3_cleanup.uninstall()
+        except Exception:
+            pass
+        try:
+            from training import rfdetr_v4_patch as _v4_cleanup
+            _v4_cleanup.uninstall()
+        except Exception:
+            pass
+
+        v3_patch = None
+        if v3_cfg is not None:
+            if not isinstance(v3_cfg, dict):
+                raise ValueError("v3_improvements must be a JSON object.")
+            from training import rfdetr_v3_patch as v3_patch
+
+            v3_patch.install(
+                features={
+                    "aspp": v3_cfg.get("aspp"),
+                    "eiou": v3_cfg.get("eiou"),
+                },
+                aspp_dilations=v3_cfg.get("aspp_dilations"),
+                aspp_mid_channels=int(v3_cfg.get("aspp_mid_channels", 64)),
+            )
+
+        v4_patch = None
+        if v4_cfg is not None:
+            if not isinstance(v4_cfg, dict):
+                raise ValueError("v4_improvements must be a JSON object.")
+            from training import rfdetr_v4_patch as v4_patch
+            from rfdetr.utilities.io import _safe_torch_load
+
+            raw_beta = v4_cfg.get("qar_beta", 0.0)
+            if raw_beta == "auto":
+                ckpt_meta = _safe_torch_load(weights_path, trust=False)
+                resolved_beta = float(
+                    ckpt_meta.get("v4_qar_beta", 0.0)
+                    if isinstance(ckpt_meta, dict)
+                    else 0.0
+                )
+            else:
+                resolved_beta = float(raw_beta)
+
+            v4_patch.install(
+                features={
+                    "fdr": v4_cfg.get("fdr"),
+                    "dgqp_qar": v4_cfg.get("dgqp_qar"),
+                },
+                fdr_bins=int(v4_cfg.get("fdr_bins", 16)),
+                fdr_max_delta=float(v4_cfg.get("fdr_max_delta", 0.25)),
+                qar_beta=resolved_beta,
+            )
         # RF-DETR Medium defaults to 576, but the shared benchmark is fixed at 640.
         # RF-DETR supports a square resolution override when it is divisible by
         # patch_size * num_windows (640 is valid for the Medium variant).
@@ -1336,6 +1411,10 @@ class RFDETRAdapter:
             device=device,
             resolution=int(imgsz),
         )
+        if v3_patch is not None:
+            v3_patch.verify_checkpoint_loaded(self.get_torch_module(), weights_path)
+        if v4_patch is not None:
+            v4_patch.verify_checkpoint_loaded(self.get_torch_module(), weights_path)
         if "v2_improvements" in model_cfg:
             from rfdetr_v2_inference import attach_v2_inference
 
@@ -2562,8 +2641,12 @@ def evaluate_my_models():
     local_cfg["roboflow"]["api_key"] = api_key
 
     bench_cfg = local_cfg.get("benchmark_settings", {})
-    sub_dir = bench_cfg.get("local_output_dir", "Results").split("/")[-1]
-    local_out = os.path.join(CURRENT_DIR, sub_dir)
+    raw_local_dir = bench_cfg.get("local_output_dir", "Results")
+    local_out = (
+        os.path.normpath(raw_local_dir)
+        if os.path.isabs(raw_local_dir)
+        else os.path.normpath(os.path.join(CURRENT_DIR, raw_local_dir))
+    )
 
     print(f"[CLOUD] Bắt đầu đánh giá các mô hình đã bật trên Modal Cloud ({MODAL_GPU})...")
     files = evaluate_models_cloud.remote(config_dict=local_cfg)
@@ -2591,8 +2674,12 @@ def evaluate_single(model_name: str, config_path: str = ""):
     local_cfg["roboflow"]["api_key"] = api_key
 
     bench_cfg = local_cfg.get("benchmark_settings", {})
-    sub_dir = bench_cfg.get("local_output_dir", "Results").split("/")[-1]
-    local_out = os.path.join(CURRENT_DIR, sub_dir)
+    raw_local_dir = bench_cfg.get("local_output_dir", "Results")
+    local_out = (
+        os.path.normpath(raw_local_dir)
+        if os.path.isabs(raw_local_dir)
+        else os.path.normpath(os.path.join(CURRENT_DIR, raw_local_dir))
+    )
 
     print(f"[CLOUD] Đang đánh giá mô hình '{model_name}' trên GPU {MODAL_GPU}...")
     files = evaluate_models_cloud.remote(model_names=[model_name], config_dict=local_cfg)
