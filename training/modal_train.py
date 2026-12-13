@@ -412,6 +412,27 @@ def smoke_test_improved_v4(
     smoke_test_v4(config_path=config_path)
 
 
+@app.function(
+    image=improved_image,
+    gpu="A100",
+    timeout=60 * 60,
+    volumes={VOLUME_ROOT: volume},
+)
+def soup_only_improved_v4(
+    dataset_dir: str = "/vol/datasets/completed-project-5/coco",
+    config_path: str = "/workspace/configs/v4/native_soup.yaml",
+    seed: int | None = None,
+) -> str:
+    from training.train_improve_v4 import build_soup_only_v4
+
+    return build_soup_only_v4(
+        dataset_dir=dataset_dir,
+        config_path=config_path,
+        commit_fn=volume.commit,
+        seed=seed,
+    )
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "baseline",
@@ -422,11 +443,16 @@ def main(
     probe: bool = False,
     auto_eval: bool = False,
     eval_profile: str | None = None,
+    soup_only: bool = False,
 ) -> None:
     if mode not in ("baseline", "improve", "improve_v2", "improve_v3", "improve_v4"):
         raise ValueError(
             "mode must be 'baseline', 'improve', 'improve_v2', 'improve_v3', or 'improve_v4'."
         )
+    if soup_only and mode != "improve_v4":
+        raise ValueError("--soup-only is currently supported for mode='improve_v4'.")
+    if soup_only and (probe or smoke_test_only):
+        raise ValueError("--soup-only cannot be combined with --probe or --smoke-test-only.")
     if probe and smoke_test_only:
         raise ValueError("--probe and --smoke-test-only cannot be used together.")
     if probe and mode not in ("improve_v3", "improve_v4"):
@@ -526,6 +552,14 @@ def main(
         return
     elif mode == "improve_v4":
         resolved_config = config_path or "/workspace/configs/v4/full.yaml"
+        if soup_only:
+            soup_ckpt = soup_only_improved_v4.remote(
+                dataset_dir=dataset_dir,
+                config_path=resolved_config,
+                seed=seed,
+            )
+            print(f"RF-DETR v4 soup-only finished. Soup checkpoint: {soup_ckpt}")
+            return
         if probe:
             checkpoint = train_improved_v4.remote(
                 dataset_dir=dataset_dir,

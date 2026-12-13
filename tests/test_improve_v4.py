@@ -271,3 +271,103 @@ def test_ema_snapshot_parsing_and_greedy_soup_anchor(
     assert final["v4_soup_epochs"] == ["best", 12]
     assert float(final["model"]["weight"].item()) == pytest.approx(2.0)
     assert int(final["model"]["step"].item()) == 10
+
+
+def test_extract_state_dict_and_build_soup_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from training import train_improve_v4
+
+    base_state = {
+        "backbone.weight": torch.tensor([1.0], dtype=torch.float32),
+        "step": torch.tensor([5], dtype=torch.int64),
+    }
+
+    # 1. Direct .pth dict
+    direct = train_improve_v4._extract_state_dict_matching({"model": base_state}, base_state)
+    assert direct is not None and direct[1] == "model"
+
+    # 2. Lightning .ckpt state_dict with model. prefix
+    ckpt_sd = {"state_dict": {f"model.{k}": v for k, v in base_state.items()}}
+    from_sd = train_improve_v4._extract_state_dict_matching(ckpt_sd, base_state)
+    assert from_sd is not None and from_sd[1] == "state_dict:model"
+
+    # 3. Callback EMA dict
+    cb_ckpt = {
+        "callbacks": {
+            "EMACallback": {"ema_state_dict": dict(base_state)}
+        }
+    }
+    from_cb = train_improve_v4._extract_state_dict_matching(cb_ckpt, base_state)
+    assert from_cb is not None and "EMACallback" in from_cb[1]
+
+    # 4. Shape mismatch -> None
+    bad_ckpt = {"model": {"backbone.weight": torch.tensor([1.0, 2.0]), "step": base_state["step"]}}
+    assert train_improve_v4._extract_state_dict_matching(bad_ckpt, base_state) is None
+
+    # 5. End-to-end build_soup_only_v4
+    ckpt_dir = tmp_path / "rfdetr_v4_native_soup"
+    ckpt_dir.mkdir()
+    torch.save({"model": base_state, "args": {"seed": 42}}, ckpt_dir / "best.pth")
+    torch.save(
+        {
+            "model": {
+                "backbone.weight": torch.tensor([3.0], dtype=torch.float32),
+                "step": torch.tensor([19], dtype=torch.int64),
+            }
+        },
+        ckpt_dir / "last_ema.pth",
+    )
+    torch.save(
+        {
+            "state_dict": {
+                "model.backbone.weight": torch.tensor([9.0], dtype=torch.float32),
+                "model.step": torch.tensor([14], dtype=torch.int64),
+            }
+        },
+        ckpt_dir / "checkpoint_14.ckpt",
+    )
+
+    cfg_path = tmp_path / "native_soup.yaml"
+    cfg_path.write_text(
+        yaml.safe_dump(
+            {
+                "model": {"variant": "RFDETRMedium"},
+                "training": {"epochs": 80, "patience": 10, "imgsz": 640, "batch_size": 16, "seed": 42},
+                "improvements": {"fdr": False, "dgqp_qar": False, "ema_soup": True, "soup_top_k": 5},
+                "outputs": {"checkpoint_dir": str(ckpt_dir)},
+                "rfo": {"enabled": False},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    class FakeModelClass:
+        @staticmethod
+        def from_checkpoint(path: str, resolution: int = 640) -> object:
+            c = torch.load(path, map_location="cpu", weights_only=False)
+            return SimpleNamespace(w=float(c["model"]["backbone.weight"].item()))
+
+    monkeypatch.setattr(train_improve_v4, "_validate_dataset", lambda p: str(p))
+    monkeypatch.setattr(train_improve_v4, "_validate_coco_class_mapping", lambda p: None)
+    monkeypatch.setattr(train_improve_v4.v4_patch, "install", lambda **kw: None)
+    monkeypatch.setattr(train_improve_v4.v4_patch, "uninstall", lambda: None)
+    monkeypatch.setattr(train_improve_v4, "_model_class", lambda v: FakeModelClass)
+    monkeypatch.setattr(
+        train_improve_v4,
+        "_evaluate_val_coco_map",
+        lambda w, _d: 0.885 - 0.01 * abs(w.w - 2.0),  # peak at average(1.0, 3.0) = 2.0
+    )
+
+    committed = {"count": 0}
+    out = train_improve_v4.build_soup_only_v4(
+        dataset_dir=str(tmp_path / "ds"),
+        config_path=cfg_path,
+        commit_fn=lambda: committed.__setitem__("count", committed["count"] + 1),
+    )
+    assert out == str(ckpt_dir / "best_soup.pth")
+    assert committed["count"] == 1
+    soup_ckpt = torch.load(out, map_location="cpu", weights_only=False)
+    assert float(soup_ckpt["model"]["backbone.weight"].item()) == pytest.approx(2.0)
+    assert soup_ckpt["v4_soup_epochs"] == ["best.pth", "last_ema.pth[model]"]
+    assert (ckpt_dir / "v4_val_summary.json").is_file()

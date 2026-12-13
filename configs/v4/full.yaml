@@ -25,7 +25,7 @@ improvements:
   ema_soup: true
   fdr_bins: 16
   fdr_max_delta: 0.25
-  fgl_weight: 0.25
+  fgl_weight: 0.05
   quality_weight: 0.5
   soup_top_k: 5
 
@@ -35,9 +35,9 @@ loss_weights:
   loss_giou: 2.0
 
 outputs:
-  checkpoint_dir: /vol/checkpoints/rfdetr_v4_full
-  log_dir: /vol/logs/rfdetr_v4_full
-  eval_dir: /vol/outputs/rfdetr_v4_full
+  checkpoint_dir: /vol/checkpoints/rfdetr_v4_1_full
+  log_dir: /vol/logs/rfdetr_v4_1_full
+  eval_dir: /vol/outputs/rfdetr_v4_1_full
 
 rfo:
   enabled: false

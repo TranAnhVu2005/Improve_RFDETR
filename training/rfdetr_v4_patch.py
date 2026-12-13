@@ -36,7 +36,7 @@ DEFAULT_FEATURES: dict[str, bool] = {"fdr": True, "dgqp_qar": True}
 
 DEFAULT_FDR_BINS = 16
 DEFAULT_FDR_MAX_DELTA = 0.25
-DEFAULT_FGL_WEIGHT = 0.25
+DEFAULT_FGL_WEIGHT = 0.05
 DEFAULT_QUALITY_WEIGHT = 0.5
 DEFAULT_QAR_BETA = 0.0
 DEFAULT_DGQP_TOP_K = 4
@@ -433,7 +433,8 @@ def install(
                         outputs["v4_stock_boxes"] = stock_boxes
                 if active["dgqp_qar"] and hasattr(self, "v4_quality_head"):
                     outputs["v4_quality_logits"] = self.v4_quality_head(
-                        hs_last, fdr_probs
+                        hs_last.detach(),
+                        fdr_probs.detach() if fdr_probs is not None else None,
                     )
             return outputs
 

@@ -6,7 +6,7 @@
     "timeout_seconds": 7200,
     "cloud_dataset_dir": "/vol/datasets/completed-project-5/coco",
     "cloud_output_dir": "/vol/runs/Common_COCO_Evaluation_Results",
-    "local_output_dir": "../experiments/v4/full_single"
+    "local_output_dir": "../experiments/v4/full_v4_1_single"
   },
   "roboflow": {
     "api_key": "",
@@ -28,7 +28,7 @@
     "warmup_runs": 10,
     "batch_size": 1,
     "chart_dpi": 300,
-    "local_output_dir": "../experiments/v4/full_single"
+    "local_output_dir": "../experiments/v4/full_v4_1_single"
   },
   "classes": [
     "beef",
@@ -186,7 +186,7 @@
       "use_dinov3": false,
       "label_offset": 0,
       "imgsz": 640,
-      "weights": "/vol/checkpoints/rfdetr_v4_full/best.pth",
+      "weights": "/vol/checkpoints/rfdetr_v4_1_full/best.pth",
       "local_weights": "",
       "patience": 10,
       "enabled": true,

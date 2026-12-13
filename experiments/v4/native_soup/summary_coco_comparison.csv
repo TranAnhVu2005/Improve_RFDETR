@@ -1,0 +1,2 @@
+﻿Mô hình,Precision,Recall,F1,mAP@50,mAP@50-95,mAP@75,AR@100,Patience,GFLOPs,Parameters,Latency,FPS,Trạng thái
+RF-DETR Medium + v4 Native EMA Soup,0.9782,0.9732,0.9756,0.9880,0.8806,0.9581,0.9183,10,39.09,33.60,28.75,34.79,Hoàn tất đánh giá
