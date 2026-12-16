@@ -1,0 +1,2 @@
+﻿Mô hình,Precision,Recall,F1,mAP@50,mAP@50-95,mAP@75,AR@100,Patience,GFLOPs,Parameters,Latency,FPS,Trạng thái
+RF-DETR Medium + v5 WIoU-v3 (Matcher+Loss) + EMA Soup (seed=123),0.9742,0.9767,0.9755,0.9871,0.8807,0.9583,0.9199,10,39.09,33.60,20.74,48.22,Hoàn tất đánh giá
