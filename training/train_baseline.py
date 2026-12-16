@@ -177,6 +177,7 @@ def train_rfdetr(
     output_dir: Optional[str] = None,
     log_dir: Optional[str] = None,
     commit_fn: Optional[Callable[[], None]] = None,
+    seed: Optional[int] = None,
     **kwargs,
 ):
     config_file = Path(config_path) if config_path else DEFAULT_CONFIG_PATH
@@ -190,16 +191,26 @@ def train_rfdetr(
     data_cfg = cfg.get("data", {})
     outputs_cfg = cfg.get("outputs", {})
 
+    base_seed = int(train_cfg.get("seed", 42))
+    effective_seed = int(seed) if seed is not None else base_seed
+    seed_suffix = (
+        f"_s{effective_seed}"
+        if seed is not None and effective_seed != base_seed
+        else ""
+    )
+
     dataset_dir = (
         dataset_dir
         or data_dir
         or data_cfg.get("dataset_dir")
         or "/vol/datasets/completed-project-5/coco"
     )
-    output_dir = output_dir or outputs_cfg.get(
-        "checkpoint_dir", "/vol/checkpoints/rfdetr_baseline"
+    output_dir = output_dir or (
+        f"{outputs_cfg.get('checkpoint_dir', '/vol/checkpoints/rfdetr_baseline')}{seed_suffix}"
     )
-    log_dir = log_dir or outputs_cfg.get("log_dir", "/vol/logs/rfdetr_baseline")
+    log_dir = log_dir or (
+        f"{outputs_cfg.get('log_dir', '/vol/logs/rfdetr_baseline')}{seed_suffix}"
+    )
 
     os.makedirs(output_dir, exist_ok=True)
     os.makedirs(log_dir, exist_ok=True)
@@ -354,7 +365,7 @@ def train_rfdetr(
         model = model_class(pretrain_weights=None)
 
     print(
-        f"[*] Bắt đầu huấn luyện RF-DETR trên {dataset_dir} (epochs={epochs}, patience={patience}, batch_size={batch_size}, imgsz={imgsz}, resume={bool(resume_path)})...")
+        f"[*] Bắt đầu huấn luyện RF-DETR trên {dataset_dir} (epochs={epochs}, patience={patience}, batch_size={batch_size}, imgsz={imgsz}, seed={effective_seed}, resume={bool(resume_path)})...")
 
     train_kwargs = {
         "dataset_dir": dataset_dir,
@@ -369,7 +380,7 @@ def train_rfdetr(
         "num_workers": train_cfg.get("workers", 4),
         "weight_decay": train_cfg.get("weight_decay", 1e-4),
         "device": train_cfg.get("device", "cuda"),
-        "seed": train_cfg.get("seed", 42),
+        "seed": effective_seed,
         "eval_interval": train_cfg.get("eval_interval", 1),
         "checkpoint_interval": train_cfg.get("checkpoint_interval", 1),
         "tensorboard": train_cfg.get("tensorboard", True),

@@ -162,6 +162,7 @@ def ensure_roboflow_dataset(dataset_dir: str = DEFAULT_DATASET_DIR) -> str:
 def train_baseline(
     dataset_dir: str = "/vol/datasets/completed-project-5/coco",
     config_path: str = "/workspace/configs/baseline.yaml",
+    seed: int | None = None,
 ) -> str:
     from training.train_baseline import train_rfdetr
 
@@ -169,6 +170,7 @@ def train_baseline(
         dataset_dir=dataset_dir,
         config_path=config_path,
         commit_fn=volume.commit,
+        seed=seed,
     )
 
 
@@ -546,6 +548,7 @@ def main(
         function_call = train_baseline.spawn(
             dataset_dir=dataset_dir,
             config_path=config_path or "/workspace/configs/baseline.yaml",
+            seed=seed,
         )
         print(
             "RF-DETR baseline (rfdetr==1.11.2) submitted as a background Modal FunctionCall. "

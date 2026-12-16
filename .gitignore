@@ -19,3 +19,5 @@ models/
 .venv_modal310
 *.ckpt
 artifacts/
+
+test_annotations.coco.json

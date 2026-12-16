@@ -1,0 +1,34 @@
+{
+  "n_images": 1481,
+  "n_boot": 2000,
+  "seed": 0,
+  "baseline": {
+    "file": ".\\experiments\\v4\\native_soup\\RFDETR_Medium_coco_predictions.json.gz",
+    "mAP50_95": 0.880608,
+    "mAP50": 0.987964
+  },
+  "candidate": {
+    "file": ".\\experiments\\v5\\wiou_soup\\RFDETR_Medium_coco_predictions.json.gz",
+    "mAP50_95": 0.883217,
+    "mAP50": 0.988596
+  },
+  "delta_mAP50_95": {
+    "observed_delta": 0.002609,
+    "boot_mean": 0.002371,
+    "ci95": [
+      -0.00076,
+      0.005619
+    ],
+    "p_delta_le_0": 0.0665
+  },
+  "delta_mAP50": {
+    "observed_delta": 0.000632,
+    "boot_mean": 0.000627,
+    "ci95": [
+      -0.001657,
+      0.003048
+    ],
+    "p_delta_le_0": 0.321
+  },
+  "note": "Test-image resampling only: it shows whether the gap is robust to which test images were drawn. It does NOT capture training-seed variance; use multiple seeds for that."
+}

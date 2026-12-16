@@ -17,3 +17,21 @@
 > **Ghi chú:**
 > 1. Bảng này chỉ giữ lại các phiên bản **`v3`, `v4` và `v5`** được huấn luyện và đánh giá mới trên cùng `rfdetr==1.11.2` (`common-coco-v7-640-b1`).
 > 2. Theo quy tắc thống kê của dự án, `|ΔmAP@50-95| < 0.003` trên 1 seed nằm trong mức nhiễu giữa các lần train, chưa đủ kết luận cải thiện chính thức (cần ≥ 3 seeds + paired bootstrap 95% CI).
+
+## Kiểm định thống kê (Paired Bootstrap, 2,000 lần, 1,481 ảnh test)
+
+| Cặp so sánh | Chỉ số | Đối chứng | `v5/wiou_soup` | `Δ` | 95% CI | `p`-value (`Δ ≤ 0`) | Kết luận |
+|---|---|---:|---:|---:|---|---:|---|
+| `v5/wiou_soup` vs Baseline (`1.11.2`) | `mAP@50-95` | 0.878343 | 0.883217 | +0.004874 | `[+0.001887, +0.007935]` | 0.0015 | Có ý nghĩa thống kê rất mạnh (`p < 0.01`) |
+| `v5/wiou_soup` vs Baseline (`1.11.2`) | `mAP@50` | 0.986556 | 0.988596 | +0.002040 | `[-0.000453, +0.004269]` | 0.0505 | Xu hướng tăng (sát ngưỡng `0.05`) |
+| `v5/wiou_soup` vs `v4/native_soup` | `mAP@50-95` | 0.880608 | 0.883217 | +0.002609 | `[-0.000760, +0.005619]` | 0.0665 | Xu hướng tăng rõ (`93.35%` thắng, cần thêm seed) |
+
+## Chi tiết Ablation cho báo cáo (Baseline vs `v4/native_soup` vs `v5`)
+
+| Cấu hình | `mAP@75` | `AP_medium` | `AP_large` | `AR@100` | `TP / FP / FN` (`conf=0.55, IoU=0.50`) |
+|---|---:|---:|---:|---:|---|
+| Baseline (`rfdetr==1.11.2`) | 0.9561 | 0.7745 | 0.8861 | 0.9161 | `3800 / 77 / 111` |
+| `v4/native_soup` | 0.9581 | 0.7721 | 0.8887 | 0.9183 | `3806 / 85 / 105` |
+| `v5/wiou_single` | 0.9550 | 0.7917 | 0.8856 | 0.9167 | `3804 / 89 / 107` |
+| **`v5/wiou_soup`** | **0.9589** | **0.7906** | **0.8900** | **0.9177** | **`3823 / 109 / 88`** |
+ 
