@@ -1,0 +1,2 @@
+﻿Mô hình,Precision,Recall,F1,mAP@50,mAP@50-95,mAP@75,AR@100,Patience,GFLOPs,Parameters,Latency,FPS,Trạng thái
+"RF-DETR Medium + v5 WIoU-v3 (Matcher+Loss, Single EMA)",0.9771,0.9726,0.9749,0.9872,0.8780,0.9550,0.9167,10,39.09,33.60,31.56,31.68,Hoàn tất đánh giá

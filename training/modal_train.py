@@ -433,6 +433,63 @@ def soup_only_improved_v4(
     )
 
 
+@app.function(
+    image=improved_image,
+    gpu="A100",
+    timeout=24 * 60 * 60,
+    volumes={VOLUME_ROOT: volume},
+)
+def train_improved_v5(
+    dataset_dir: str = "/vol/datasets/completed-project-5/coco",
+    config_path: str = "/workspace/configs/v5/wiou_matcher_soup.yaml",
+    seed: int | None = None,
+    probe: bool = False,
+) -> str:
+    from training.train_improve_v5 import train_rfdetr
+
+    return train_rfdetr(
+        dataset_dir=dataset_dir,
+        config_path=config_path,
+        commit_fn=volume.commit,
+        seed=seed,
+        probe=probe,
+    )
+
+
+@app.function(
+    image=improved_image,
+    gpu="A100",
+    timeout=30 * 60,
+)
+def smoke_test_improved_v5(
+    config_path: str = "/workspace/configs/v5/wiou_matcher_soup.yaml",
+) -> None:
+    from training.train_improve_v5 import smoke_test_v5
+
+    smoke_test_v5(config_path=config_path)
+
+
+@app.function(
+    image=improved_image,
+    gpu="A100",
+    timeout=60 * 60,
+    volumes={VOLUME_ROOT: volume},
+)
+def soup_only_improved_v5(
+    dataset_dir: str = "/vol/datasets/completed-project-5/coco",
+    config_path: str = "/workspace/configs/v5/wiou_matcher_soup.yaml",
+    seed: int | None = None,
+) -> str:
+    from training.train_improve_v5 import build_soup_only_v5
+
+    return build_soup_only_v5(
+        dataset_dir=dataset_dir,
+        config_path=config_path,
+        commit_fn=volume.commit,
+        seed=seed,
+    )
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "baseline",
@@ -445,18 +502,18 @@ def main(
     eval_profile: str | None = None,
     soup_only: bool = False,
 ) -> None:
-    if mode not in ("baseline", "improve", "improve_v2", "improve_v3", "improve_v4"):
+    if mode not in ("baseline", "improve", "improve_v2", "improve_v3", "improve_v4", "improve_v5"):
         raise ValueError(
-            "mode must be 'baseline', 'improve', 'improve_v2', 'improve_v3', or 'improve_v4'."
+            "mode must be 'baseline', 'improve', 'improve_v2', 'improve_v3', 'improve_v4', or 'improve_v5'."
         )
-    if soup_only and mode != "improve_v4":
-        raise ValueError("--soup-only is currently supported for mode='improve_v4'.")
+    if soup_only and mode not in ("improve_v4", "improve_v5"):
+        raise ValueError("--soup-only is currently supported for mode='improve_v4' or 'improve_v5'.")
     if soup_only and (probe or smoke_test_only):
         raise ValueError("--soup-only cannot be combined with --probe or --smoke-test-only.")
     if probe and smoke_test_only:
         raise ValueError("--probe and --smoke-test-only cannot be used together.")
-    if probe and mode not in ("improve_v3", "improve_v4"):
-        raise ValueError("--probe is currently supported for mode='improve_v3' or 'improve_v4'.")
+    if probe and mode not in ("improve_v3", "improve_v4", "improve_v5"):
+        raise ValueError("--probe is currently supported for mode='improve_v3', 'improve_v4', or 'improve_v5'.")
     if auto_eval and smoke_test_only:
         raise ValueError("--auto-eval cannot be used with --smoke-test-only.")
     if auto_eval and probe:
@@ -474,9 +531,13 @@ def main(
             smoke_test_improved_v4.remote(
                 config_path=config_path or "/workspace/configs/v4/full.yaml"
             )
+        elif mode == "improve_v5":
+            smoke_test_improved_v5.remote(
+                config_path=config_path or "/workspace/configs/v5/wiou_matcher_soup.yaml"
+            )
         else:
             raise ValueError(
-                "--smoke-test-only is currently supported for mode='improve_v3' or 'improve_v4'."
+                "--smoke-test-only is currently supported for mode='improve_v3', 'improve_v4', or 'improve_v5'."
             )
         return
 
@@ -553,12 +614,16 @@ def main(
     elif mode == "improve_v4":
         resolved_config = config_path or "/workspace/configs/v4/full.yaml"
         if soup_only:
-            soup_ckpt = soup_only_improved_v4.remote(
+            function_call = soup_only_improved_v4.spawn(
                 dataset_dir=dataset_dir,
                 config_path=resolved_config,
                 seed=seed,
             )
-            print(f"RF-DETR v4 soup-only finished. Soup checkpoint: {soup_ckpt}")
+            print(
+                "RF-DETR v4 soup-only submitted as a background Modal FunctionCall. "
+                f"FunctionCall ID: {function_call.object_id}. "
+                "Monitor it in the Modal Dashboard."
+            )
             return
         if probe:
             checkpoint = train_improved_v4.remote(
@@ -587,6 +652,40 @@ def main(
         print(
             "RF-DETR v4 training submitted as a background Modal FunctionCall"
             f" (auto_eval={auto_eval}). "
+            f"FunctionCall ID: {function_call.object_id}. "
+            "Monitor it in the Modal Dashboard."
+        )
+        return
+    elif mode == "improve_v5":
+        resolved_config = config_path or "/workspace/configs/v5/wiou_matcher_soup.yaml"
+        if soup_only:
+            function_call = soup_only_improved_v5.spawn(
+                dataset_dir=dataset_dir,
+                config_path=resolved_config,
+                seed=seed,
+            )
+            print(
+                "RF-DETR v5 soup-only submitted as a background Modal FunctionCall. "
+                f"FunctionCall ID: {function_call.object_id}. "
+                "Monitor it in the Modal Dashboard."
+            )
+            return
+        if probe:
+            checkpoint = train_improved_v5.remote(
+                dataset_dir=dataset_dir,
+                config_path=resolved_config,
+                seed=seed,
+                probe=True,
+            )
+            print(f"RF-DETR v5 1-epoch probe finished. Best checkpoint: {checkpoint}")
+            return
+        function_call = train_improved_v5.spawn(
+            dataset_dir=dataset_dir,
+            config_path=resolved_config,
+            seed=seed,
+        )
+        print(
+            "RF-DETR v5 training submitted as a background Modal FunctionCall. "
             f"FunctionCall ID: {function_call.object_id}. "
             "Monitor it in the Modal Dashboard."
         )
