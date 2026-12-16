@@ -1,2 +1,0 @@
-﻿Mô hình,Precision,Recall,F1,mAP@50,mAP@50-95,mAP@75,AR@100,Patience,GFLOPs,Parameters,Latency,FPS,Trạng thái
-RF-DETR Medium + v4.1 FDR + EMA Soup (No QAR),0.9725,0.9752,0.9738,0.9876,0.8793,0.9575,0.9205,10,39.12,33.70,13.26,75.44,Hoàn tất đánh giá

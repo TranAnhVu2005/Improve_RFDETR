@@ -1,21 +1,14 @@
-# Bảng Tổng Hợp Kết Quả Cải Tiến `RF-DETR-Medium` (`v3`, `v4` & `v5`, `rfdetr==1.11.2`)
+# Bảng Tổng Hợp Kết Quả Cải Tiến `RF-DETR-Medium` (Ablation 2×2 & Đa hạt giống, `rfdetr==1.11.2`)
 
 | Thêm cải tiến | Precision | Recall | mAP@50 | mAP@50-95 | Patience | GFLOPs | Parameters | Latency (ms/img) | FPS | Tăng/giảm |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | **Baseline (`rfdetr==1.11.2`)** | **0.9801** | **0.9716** | **0.9866** | **0.8783** | **10** | **39.09** | **33.60** | **20.66** | **48.40** | **Mốc so sánh (`0.0000`)** |
-| **`v5/wiou_soup`** | **0.9723** | **0.9775** | **0.9886** | **0.8832** | **10** | **39.09** | **33.60** | **19.45** | **51.42** | **Tăng (`+0.0049`, cao nhất `1.11.2`, `p = 0.0015`, đã xác nhận 3/3 seeds)** |
-| `v4/native_soup` | 0.9782 | 0.9732 | 0.9880 | 0.8806 | 10 | 39.09 | 33.60 | 28.75 | 34.79 | Tăng (`+0.0023`, cần thêm seed) |
-| `v4.1/full_soup` | 0.9636 | 0.9803 | 0.9877 | 0.8800 | 10 | 39.12 | 33.70 | 21.07 | 47.45 | Tăng (`+0.0017`, cần thêm seed) |
-| `v4.1/full_soup_no_qar` | 0.9725 | 0.9752 | 0.9876 | 0.8793 | 10 | 39.12 | 33.70 | 13.26 | 75.44 | Tăng (`+0.0010`, mức nhiễu) |
-| `v5/wiou_single` | 0.9771 | 0.9726 | 0.9872 | 0.8780 | 10 | 39.09 | 33.60 | 31.56 | 31.68 | Giảm (`-0.0003`, mức nhiễu, cao nhất nhóm Single EMA) |
-| `v3/aspp_d6_12_18` | 0.9751 | 0.9706 | 0.9865 | 0.8769 | 10 | 39.88 | 34.11 | 20.00 | 49.99 | Giảm (`-0.0014`) |
-| `v3/eiou_only` | 0.9785 | 0.9680 | 0.9870 | 0.8754 | 10 | 39.09 | 33.60 | 20.11 | 49.73 | Giảm (`-0.0029`) |
-| `v4.1/full_single` | 0.9602 | 0.9749 | 0.9860 | 0.8748 | 10 | 39.12 | 33.70 | 20.09 | 49.78 | Giảm (`-0.0035`) |
-| `v3/aspp_d6_12_18_eiou` | 0.9735 | 0.9688 | 0.9852 | 0.8736 | 10 | 39.88 | 34.11 | 32.15 | 31.10 | Giảm (`-0.0047`) |
-| `v4/full_single` | 0.9720 | 0.9496 | 0.9845 | 0.8659 | 10 | 39.12 | 33.70 | 25.87 | 38.66 | Giảm (`-0.0124`) |
+| **`v5/wiou_soup`** | **0.9723** | **0.9775** | **0.9886** | **0.8832** | **10** | **39.09** | **33.60** | **19.45** | **51.42** | **Tăng (`+0.0049`, cao nhất `1.11.2`, `p = 0.0015` tại `seed=42`, thắng 3/3 seeds)** |
+| `v4/native_soup` | 0.9782 | 0.9732 | 0.9880 | 0.8806 | 10 | 39.09 | 33.60 | 28.75 | 34.79 | Tăng (`+0.0023`, chỉ dùng `EMA Greedy Soup`) |
+| `v5/wiou_single` | 0.9771 | 0.9726 | 0.9872 | 0.8780 | 10 | 39.09 | 33.60 | 31.56 | 31.68 | Giảm nhẹ (`-0.0003`, chỉ dùng `WIoU-v3`, `AP_medium = 0.7917`) |
 
 > **Ghi chú:**
-> 1. Bảng này chỉ giữ lại các phiên bản **`v3`, `v4` và `v5`** được huấn luyện và đánh giá mới trên cùng `rfdetr==1.11.2` (`common-coco-v7-640-b1`).
+> 1. Bảng này tổng hợp đúng 4 cấu hình Ablation 2×2 (`Baseline`, `EMA Greedy Soup`, `WIoU-v3`, `WIoU-v3 + EMA Soup`) trên cùng `rfdetr==1.11.2` (`seed=42`, `common-coco-v7-640-b1`).
 > 2. Theo quy tắc thống kê của dự án, `|ΔmAP@50-95| < 0.003` trên 1 seed nằm trong mức nhiễu giữa các lần train, chưa đủ kết luận cải thiện chính thức (cần ≥ 3 seeds + paired bootstrap 95% CI).
 
 ## Tổng hợp Đa hạt giống (3 seeds: 42, 7, 123 — Baseline vs `v5/wiou_soup`)
