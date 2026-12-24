@@ -2716,10 +2716,10 @@
 											},
 											"font": "Times New Roman;13;1",
 											"parentStyle": true,
-											"left": 52,
+											"left": 50,
 											"top": 50,
-											"width": 376,
-											"height": 24,
+											"width": 380,
+											"height": 13,
 											"text": "1. Tiếp nhận dữ liệu hình ảnh (Input Image)",
 											"wordWrap": true
 										}
@@ -2753,10 +2753,10 @@
 											},
 											"font": "Times New Roman;13;0",
 											"parentStyle": true,
-											"left": 52,
+											"left": 50,
 											"top": 122,
-											"width": 166,
-											"height": 56,
+											"width": 170,
+											"height": 26,
 											"text": "Chụp từ Camera: Chụp trực tiếp nguyên liệu tại gian bếp",
 											"wordWrap": true
 										}
@@ -2790,10 +2790,10 @@
 											},
 											"font": "Times New Roman;13;0",
 											"parentStyle": true,
-											"left": 262,
+											"left": 260,
 											"top": 122,
-											"width": 166,
-											"height": 56,
+											"width": 170,
+											"height": 26,
 											"text": "Chọn từ Thư viện: Tải ảnh nguyên liệu sẵn có trên thiết bị",
 											"wordWrap": true
 										}
@@ -2827,10 +2827,10 @@
 											},
 											"font": "Times New Roman;13;1",
 											"parentStyle": true,
-											"left": 532,
+											"left": 530,
 											"top": 50,
-											"width": 376,
-											"height": 24,
+											"width": 380,
+											"height": 13,
 											"text": "2. Tiền xử lý và nhận diện (RF-DETR-Medium)",
 											"wordWrap": true
 										}
@@ -2864,11 +2864,10 @@
 											},
 											"font": "Times New Roman;13;0",
 											"parentStyle": true,
-											"left": 604,
+											"left": 602,
 											"top": 114,
-											"width": 232,
-											"wordWrap": true,
-											"height": 246
+											"width": 236,
+											"wordWrap": true
 										}
 									],
 									"font": "Times New Roman;13;0",
@@ -2900,10 +2899,10 @@
 											},
 											"font": "Times New Roman;13;0",
 											"parentStyle": true,
-											"left": 532,
+											"left": 530,
 											"top": 402,
-											"width": 376,
-											"height": 56,
+											"width": 380,
+											"height": 26,
 											"text": "Nhận diện 32 lớp nguyên liệu ĐBSCL: Stretch Resize 640×640, chuẩn hóa RGB, lọc ngưỡng tin cậy và khử trùng lặp nhãn",
 											"wordWrap": true
 										}
@@ -2937,10 +2936,10 @@
 											},
 											"font": "Times New Roman;13;1",
 											"parentStyle": true,
-											"left": 532,
-											"top": 522,
-											"width": 376,
-											"height": 24,
+											"left": 530,
+											"top": 506,
+											"width": 380,
+											"height": 13,
 											"text": "3. Đề xuất công thức và tư vấn (Overlap Ranking & RAG)",
 											"wordWrap": true
 										}
@@ -2949,7 +2948,7 @@
 									"parentStyle": false,
 									"showShadow": false,
 									"left": 520,
-									"top": 512,
+									"top": 496,
 									"width": 400,
 									"height": 44,
 									"nameLabel": {
@@ -2974,10 +2973,10 @@
 											},
 											"font": "Times New Roman;13;0",
 											"parentStyle": true,
-											"left": 532,
+											"left": 530,
 											"top": 590,
-											"width": 166,
-											"height": 72,
+											"width": 170,
+											"height": 39,
 											"text": "Luồng chính (Overlap Ranking): So khớp thành phần, đề xuất nhanh Top-5 món ăn",
 											"wordWrap": true
 										}
@@ -3011,10 +3010,10 @@
 											},
 											"font": "Times New Roman;13;0",
 											"parentStyle": true,
-											"left": 742,
+											"left": 740,
 											"top": 590,
-											"width": 166,
-											"height": 72,
+											"width": 170,
+											"height": 39,
 											"text": "Luồng phụ (Chat AI RAG): Qwen2.5-7B QLoRA tư vấn ngữ cảnh, khẩu vị và bước nấu",
 											"wordWrap": true
 										}
@@ -3048,10 +3047,10 @@
 											},
 											"font": "Times New Roman;13;0",
 											"parentStyle": true,
-											"left": 552,
-											"top": 716,
-											"width": 336,
-											"height": 52,
+											"left": 550,
+											"top": 742,
+											"width": 340,
+											"height": 30,
 											"text": "Cơ sở tri thức ẩm thực ĐBSCL: 96 công thức chuẩn hóa (In-memory Index)",
 											"wordWrap": true
 										}
@@ -3060,7 +3059,7 @@
 									"parentStyle": false,
 									"showShadow": false,
 									"left": 540,
-									"top": 696,
+									"top": 712,
 									"width": 360,
 									"height": 80,
 									"nameLabel": {
@@ -3085,10 +3084,10 @@
 											},
 											"font": "Times New Roman;13;1",
 											"parentStyle": true,
-											"left": 52,
+											"left": 50,
 											"top": 326,
-											"width": 376,
-											"height": 24,
+											"width": 380,
+											"height": 13,
 											"text": "4. Trình bày và hiển thị kết quả (Result Display)",
 											"wordWrap": true
 										}
@@ -3122,11 +3121,10 @@
 											},
 											"font": "Times New Roman;13;0",
 											"parentStyle": true,
-											"left": 148,
+											"left": 146,
 											"top": 392,
-											"width": 184,
-											"wordWrap": true,
-											"height": 276
+											"width": 188,
+											"wordWrap": true
 										}
 									],
 									"font": "Times New Roman;13;0",
@@ -3158,10 +3156,10 @@
 											},
 											"font": "Times New Roman;13;0",
 											"parentStyle": true,
-											"left": 52,
+											"left": 50,
 											"top": 710,
-											"width": 376,
-											"height": 56,
+											"width": 380,
+											"height": 26,
 											"text": "Trực quan hóa thực đơn tối ưu: Nguyên liệu sẵn có, còn thiếu, quy trình nấu từng bước và giao diện Chat AI",
 											"wordWrap": true
 										}
@@ -3222,8 +3220,7 @@
 									"points": "240:84;240:98;135:98;135:112",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL042="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3270,8 +3267,7 @@
 									"points": "240:84;240:98;345:98;345:112",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL045="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3318,8 +3314,7 @@
 									"points": "440:62;520:62",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL048="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3344,7 +3339,7 @@
 											"font": "Times New Roman;12;0",
 											"parentStyle": false,
 											"left": 734,
-											"top": 85,
+											"top": 87,
 											"height": 12,
 											"alpha": 1.5707963267948966,
 											"distance": 15,
@@ -3366,8 +3361,7 @@
 									"points": "720:84;720:104",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL051="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3392,7 +3386,7 @@
 											"font": "Times New Roman;12;0",
 											"parentStyle": false,
 											"left": 734,
-											"top": 341,
+											"top": 374,
 											"height": 12,
 											"alpha": 1.5707963267948966,
 											"distance": 15,
@@ -3414,8 +3408,7 @@
 									"points": "720:370;720:392",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL054="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3440,7 +3433,7 @@
 											"font": "Times New Roman;12;0",
 											"parentStyle": false,
 											"left": 734,
-											"top": 454,
+											"top": 475,
 											"height": 12,
 											"alpha": 1.5707963267948966,
 											"distance": 15,
@@ -3459,11 +3452,10 @@
 									"tail": {
 										"$ref": "AAAAAAGilxDG3H3V017="
 									},
-									"points": "720:468;720:512",
+									"points": "720:468;720:496",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL057="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3488,7 +3480,7 @@
 											"font": "Times New Roman;12;0",
 											"parentStyle": false,
 											"left": 666,
-											"top": 557,
+											"top": 569,
 											"height": 12,
 											"alpha": 1.5707963267948966,
 											"distance": 15,
@@ -3507,11 +3499,10 @@
 									"tail": {
 										"$ref": "AAAAAAGilxDG3H3V020="
 									},
-									"points": "720:556;720:568;615:568;615:580",
+									"points": "720:540;720:560;615:560;615:580",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL060="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3536,7 +3527,7 @@
 											"font": "Times New Roman;12;0",
 											"parentStyle": false,
 											"left": 772,
-											"top": 527,
+											"top": 539,
 											"height": 12,
 											"alpha": 1.5707963267948966,
 											"distance": 15,
@@ -3555,11 +3546,10 @@
 									"tail": {
 										"$ref": "AAAAAAGilxDG3H3V020="
 									},
-									"points": "720:556;720:568;825:568;825:580",
+									"points": "720:540;720:560;825:560;825:580",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL063="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3584,7 +3574,7 @@
 											"font": "Times New Roman;12;0",
 											"parentStyle": false,
 											"left": 667,
-											"top": 664,
+											"top": 663,
 											"height": 12,
 											"alpha": 1.5707963267948966,
 											"distance": 15,
@@ -3603,11 +3593,10 @@
 									"tail": {
 										"$ref": "AAAAAAGilxDG3H3V023="
 									},
-									"points": "615:672;615:684;720:684;720:696",
+									"points": "615:672;615:684;720:684;720:712",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL066="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3632,7 +3621,7 @@
 											"font": "Times New Roman;12;0",
 											"parentStyle": false,
 											"left": 771,
-											"top": 694,
+											"top": 693,
 											"height": 12,
 											"alpha": 1.5707963267948966,
 											"distance": 15,
@@ -3651,11 +3640,10 @@
 									"tail": {
 										"$ref": "AAAAAAGilxDG3H3V026="
 									},
-									"points": "825:672;825:684;720:684;720:696",
+									"points": "825:672;825:684;720:684;720:712",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL069="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3680,7 +3668,7 @@
 											"font": "Times New Roman;12;0",
 											"parentStyle": false,
 											"left": 465,
-											"top": 460,
+											"top": 422,
 											"height": 12,
 											"alpha": 1.5707963267948966,
 											"distance": 15,
@@ -3699,11 +3687,10 @@
 									"tail": {
 										"$ref": "AAAAAAGilxDG3H3V020="
 									},
-									"points": "520:534;480:534;480:338;440:338",
+									"points": "520:520;480:520;480:338;440:338",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL072="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3728,7 +3715,7 @@
 											"font": "Times New Roman;12;0",
 											"parentStyle": false,
 											"left": 254,
-											"top": 443,
+											"top": 364,
 											"height": 12,
 											"alpha": 1.5707963267948966,
 											"distance": 15,
@@ -3750,8 +3737,7 @@
 									"points": "240:360;240:382",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL075="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "FCFlowView",
@@ -3776,7 +3762,7 @@
 											"font": "Times New Roman;12;0",
 											"parentStyle": false,
 											"left": 254,
-											"top": 777,
+											"top": 682,
 											"height": 12,
 											"alpha": 1.5707963267948966,
 											"distance": 15,
@@ -3798,8 +3784,7 @@
 									"points": "240:678;240:700",
 									"nameLabel": {
 										"$ref": "AAAAAAGilxDG3H3EL078="
-									},
-									"lineStyle": 0
+									}
 								},
 								{
 									"_type": "ImageView",
